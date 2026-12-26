@@ -1,0 +1,21 @@
+{
+  "name": "TaxES · Simulador Salarial y Fiscal España 2027",
+  "short_name": "TaxES",
+  "description": "Calcula lo que realmente cobras en España 2027: salario bruto a neto, tramos de IRPF por CCAA y forales, retribución flexible, percentil salarial y coste empresa.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

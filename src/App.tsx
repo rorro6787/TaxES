@@ -1,0 +1,312 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  Building2,
+  Landmark,
+  Layers,
+  ReceiptText,
+  Wallet,
+} from 'lucide-react';
+import { AdvancedOptionsModal } from './components/AdvancedOptionsModal';
+import { BasicSetupCard } from './components/BasicSetupCard';
+import { BenefitsDrawer } from './components/BenefitsDrawer';
+import { EmployerCostPanel } from './components/EmployerCostPanel';
+import { FiscalGuide2027 } from './components/FiscalGuide2027';
+import { Header } from './components/Header';
+import { IrpfBracketsPanel } from './components/IrpfBracketsPanel';
+import { OverviewStory } from './components/OverviewStory';
+import { RegionComparator } from './components/RegionComparator';
+import { SalaryChartsPanel } from './components/SalaryChartsPanel';
+import {
+  calculatePayroll,
+  compareAllRegions,
+  createDefaultPayrollInput,
+} from './fiscal/engine';
+import type { PayrollInput, RegionId } from './fiscal/types';
+import { formatEUR, formatPct } from './utils/format';
+
+type ResultTab = 'resumen' | 'graficos' | 'tramos' | 'coste_empresa' | 'comparador' | 'guia';
+
+const RESULT_TABS: { id: ResultTab; label: string; icon: typeof ReceiptText }[] = [
+  { id: 'resumen', label: 'Resumen', icon: ReceiptText },
+  { id: 'graficos', label: 'Percentil', icon: Activity },
+  { id: 'tramos', label: 'Tramos IRPF', icon: Layers },
+  { id: 'coste_empresa', label: 'Coste empresa', icon: Building2 },
+  { id: 'comparador', label: 'Comparar CCAA', icon: BarChart3 },
+  { id: 'guia', label: 'Normativa', icon: BookOpen },
+];
+
+export default function App() {
+  const [input, setInput] = useState<PayrollInput>(() => createDefaultPayrollInput());
+  const [activeTab, setActiveTab] = useState<ResultTab>('resumen');
+  const [benefitsOpen, setBenefitsOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const tabContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    tabContentRef.current?.scrollTo({ top: 0 });
+  }, [activeTab]);
+
+  const result = useMemo(() => calculatePayroll(input), [input]);
+
+  const comparison = useMemo(
+    () => compareAllRegions(input, result.grossAnnual),
+    [input, result.grossAnnual]
+  );
+
+  const handleSelectRegion = (regionId: RegionId) => {
+    setInput((prev) => ({
+      ...prev,
+      regionId,
+      applyCeutaMelilla60: regionId === 'ceuta' || regionId === 'melilla',
+      applyLaPalma60: regionId === 'canarias' ? prev.applyLaPalma60 : false,
+    }));
+    if (activeTab === 'guia') {
+      setActiveTab('resumen');
+    }
+  };
+
+  const handleReset = () => {
+    setInput(createDefaultPayrollInput());
+  };
+
+  const keepPct =
+    result.totalCompensationPackageAnnual > 0
+      ? (result.netAnnual / result.totalCompensationPackageAnnual) * 100
+      : 0;
+
+  return (
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 flex flex-col lg:h-dvh lg:overflow-hidden">
+      <Header region={result.region} onReset={handleReset} />
+
+      {/* WIDE RESPONSIVE SPLIT WORKSPACE */}
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:flex lg:min-h-0 lg:flex-col lg:px-8 lg:py-5">
+        <div className="grid grid-cols-1 items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[350px_minmax(0,1fr)] lg:items-stretch xl:grid-cols-[370px_minmax(0,1fr)] 2xl:grid-cols-[400px_minmax(0,1fr)]">
+          {/* LEFT COLUMN: INDEPENDENTLY SCROLLABLE CONFIGURATOR */}
+          <aside className="subtle-scrollbar lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+            <BasicSetupCard
+              input={input}
+              benefitsBreakdown={result.benefits}
+              solvedGrossAnnual={
+                input.direction === 'neto_a_bruto' ? result.grossAnnual : undefined
+              }
+              onChange={setInput}
+              onOpenBenefits={() => setBenefitsOpen(true)}
+              onOpenAdvanced={() => setAdvancedOpen(true)}
+            />
+          </aside>
+
+          {/* RIGHT COLUMN: LIVE KPI STRIP + LEVEL TABS + SCROLLABLE ACTIVE VIEW */}
+          <section className="flex min-w-0 flex-col gap-5 lg:h-full lg:min-h-0">
+            {/* ALWAYS-VISIBLE 4-KPI SUMMARY BAR */}
+            <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:gap-4">
+              {/* KPI 1: Neto mensual (Hero) */}
+              <div className="rounded-2xl bg-slate-900 p-4 text-white shadow-xs flex flex-col justify-between 2xl:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-emerald-400 2xl:text-xs">
+                    Neto mensual
+                  </span>
+                  <Wallet className="h-4 w-4 text-emerald-400 shrink-0" />
+                </div>
+                <div className="mt-3">
+                  <div className="font-mono-num text-2xl font-bold tracking-tight sm:text-[26px]">
+                    {formatEUR(result.netoMesOrdinario)}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-300">
+                    {result.payFrequency === 14
+                      ? `12 meses · Extra: ${formatEUR(result.netoPagaExtra)}`
+                      : '12 pagas iguales al año'}
+                  </p>
+                </div>
+              </div>
+
+              {/* KPI 2: Neto anual */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
+                <div className="flex flex-nowrap items-center justify-between gap-1.5">
+                  <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
+                    Neto anual
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 2xl:px-2 2xl:text-[11px]">
+                    {formatPct(keepPct, 1)} del bruto
+                  </span>
+                </div>
+                <div className="mt-3">
+                  <div className="font-mono-num text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+                    {formatEUR(result.netAnnual)}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Bruto: <span className="font-mono-num font-medium text-slate-700">{formatEUR(result.totalCompensationPackageAnnual)}</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* KPI 3: IRPF + SS trabajador */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
+                    IRPF ({result.region.shortName})
+                  </span>
+                  <Landmark className="h-4 w-4 text-blue-600 shrink-0" />
+                </div>
+                <div className="mt-3">
+                  <div className="font-mono-num text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+                    {formatEUR(result.irpf.cuotaLiquidaTotal)}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Medio <strong className="font-mono-num text-slate-800">{formatPct(result.irpf.tipoEfectivoTotal)}</strong> · SS{' '}
+                    <span className="font-mono-num">{formatPct(result.socialSecurity.effectiveWorkerRate)}</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* KPI 4: Coste empresa */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
+                    Coste empresa
+                  </span>
+                  <Building2 className="h-4 w-4 text-amber-600 shrink-0" />
+                </div>
+                <div className="mt-3">
+                  <div className="font-mono-num text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+                    {formatEUR(result.socialSecurity.costeTotalEmpresaAnual)}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    <span className="font-mono-num font-medium text-slate-700">
+                      {formatEUR(result.socialSecurity.costeTotalEmpresaMensual)}
+                    </span>{' '}
+                    / mes total
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* UNIFORM, SINGLE-ROW TAB BAR (ALL TABS EXACTLY LEVEL) */}
+            <div className="shrink-0 border-b border-slate-200">
+              <nav
+                aria-label="Secciones de resultados"
+                className="no-scrollbar -mb-px flex items-center gap-0.5 overflow-x-auto xl:gap-1"
+              >
+                {RESULT_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-xs font-semibold transition-colors cursor-pointer lg:h-10 lg:px-2.5 xl:px-3.5 xl:text-[13px] ${
+                        isActive
+                          ? 'border-slate-900 text-slate-900'
+                          : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4 ${
+                          isActive ? 'text-emerald-600' : 'text-slate-400'
+                        }`}
+                      />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* ACTIVE TAB CONTENT */}
+            <div
+              ref={tabContentRef}
+              className="subtle-scrollbar min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1.5 lg:pb-1"
+            >
+              {activeTab === 'resumen' && (
+                <OverviewStory
+                  input={input}
+                  result={result}
+                  onGoToTab={(next) => setActiveTab(next)}
+                  onToggleAeatMode={(useAeat) =>
+                    setInput((prev) => ({ ...prev, useAeatWithholdingForMonthly: useAeat }))
+                  }
+                />
+              )}
+
+              {activeTab === 'graficos' && (
+                <SalaryChartsPanel
+                  input={input}
+                  result={result}
+                  onSelectRegion={handleSelectRegion}
+                />
+              )}
+
+              {activeTab === 'tramos' && (
+                <IrpfBracketsPanel
+                  result={result}
+                  childAlimonyAnnual={input.childAlimonyAnnual}
+                />
+              )}
+
+              {activeTab === 'coste_empresa' && (
+                <EmployerCostPanel
+                  input={input}
+                  result={result}
+                  onSectorChange={(sector) =>
+                    setInput((prev) => ({ ...prev, employerSector: sector }))
+                  }
+                  onToggleCeutaMelillaBonus={(enabled) =>
+                    setInput((prev) => ({
+                      ...prev,
+                      applyCeutaMelillaEmployerBonus75: enabled,
+                    }))
+                  }
+                />
+              )}
+
+              {activeTab === 'comparador' && (
+                <RegionComparator
+                  items={comparison}
+                  selectedRegionId={input.regionId}
+                  grossAnnual={result.grossAnnual}
+                  onSelectRegion={handleSelectRegion}
+                />
+              )}
+
+              {activeTab === 'guia' && (
+                <FiscalGuide2027 onSelectRegion={handleSelectRegion} />
+              )}
+            </div>
+          </section>
+        </div>
+      </main>
+
+      {/* SLIDE-OVER DRAWER FOR BENEFITS & EXTRAS */}
+      <BenefitsDrawer
+        open={benefitsOpen}
+        benefits={input.benefits}
+        breakdown={result.benefits}
+        onClose={() => setBenefitsOpen(false)}
+        onChange={(nextBenefits) =>
+          setInput((prev) => ({ ...prev, benefits: nextBenefits }))
+        }
+      />
+
+      {/* MODAL FORM FOR ADVANCED PERSONAL & EMPLOYER OPTIONS */}
+      <AdvancedOptionsModal
+        open={advancedOpen}
+        input={input}
+        onClose={() => setAdvancedOpen(false)}
+        onChange={setInput}
+      />
+
+      <footer className="mt-10 shrink-0 border-t border-slate-200 bg-white lg:mt-0">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-1.5 px-4 py-4 text-center text-xs text-slate-500 sm:flex-row sm:px-6 sm:text-left lg:px-8 lg:py-3">
+          <span>
+            <strong className="font-semibold text-slate-700">TaxES 2027</strong> ·
+            Simulador salarial, IRPF estatal, autonómico, foral y Seguridad Social
+          </span>
+          <span>LIRPF · RDL 46/2026 (MEI 1 %) · RDL 38/2026 (SMI 18.004 €)</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
