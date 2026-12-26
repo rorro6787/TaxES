@@ -21,8 +21,6 @@ export type RegionId =
 
 export type FiscalRegime = 'comun' | 'ceuta_melilla' | 'foral_pv' | 'foral_navarra';
 
-export type WorkerMode = 'cuenta_ajena' | 'funcionario';
-
 export type CalculationDirection = 'bruto_a_neto' | 'neto_a_bruto';
 
 export type ContractType = 'indefinido' | 'temporal';
@@ -39,25 +37,17 @@ export type FamilySituation =
   | 'casado_conyuge_sin_rentas'
   | 'casado_conyuge_con_rentas';
 
-export type CivilServantSubgroup = 'A1' | 'A2' | 'B' | 'C1' | 'C2' | 'E';
-
-export type CivilServantRegime =
-  | 'rgss_muface'
-  | 'rgss_general'
-  | 'clases_pasivas_muface'
-  | 'interino_vacante'
-  | 'interino_temporal';
-
 export type FlexCompensationMode = 'salary_sacrifice' | 'company_extra';
 
-export type EmployerSectorId = 'oficinas' | 'comercio_hosteleria' | 'industria_logistica' | 'construccion_transporte';
+export type FlexBenefitId =
+  | 'meal'
+  | 'transport'
+  | 'childcare'
+  | 'health'
+  | 'training'
+  | 'shares';
 
-export type ResidencyIslandZone =
-  | 'ceuta_melilla'
-  | 'canarias_capitalinas'
-  | 'canarias_otras_islas'
-  | 'baleares_mallorca'
-  | 'baleares_otras_islas';
+export type EmployerSectorId = 'oficinas' | 'comercio_hosteleria' | 'industria_logistica' | 'construccion_transporte';
 
 export interface TaxBracket {
   from: number;
@@ -97,22 +87,10 @@ export interface RegionFiscalData {
   hasLaPalmaOption?: boolean;
 }
 
-export interface CivilServantInput {
-  subgroup: CivilServantSubgroup;
-  trienios: number;
-  nivelDestino: number;
-  complementoEspecificoMensual: number;
-  especificoEnPagaExtra: boolean;
-  productividadMensual: number;
-  autoIndemnizacionResidencia: boolean; // Calcula automáticamente tabla oficial 2027 en Ceuta/Melilla/Canarias/Baleares
-  residencyIslandZone: 'capitalinas' | 'otras_islas'; // Canarias: GC/TF vs otras; Baleares: Mallorca vs Menorca/Ibiza/Formentera
-  indemnizacionResidenciaMensual: number; // Override manual cuando autoIndemnizacionResidencia = false
-  regime: CivilServantRegime;
-  aplicarCoeficienteReductorIT: boolean;
-}
-
 export interface BenefitsAndExtrasInput {
   flexMode: FlexCompensationMode;
+  /** Modo individual por beneficio (si se omite, hereda `flexMode`). */
+  flexModes?: Partial<Record<FlexBenefitId, FlexCompensationMode>>;
   // Retribución flexible (art. 42 LIRPF) — importes anuales
   mealVoucherAnnual: number; // Ticket comida (exento hasta 11 €/día laborable)
   mealVoucherWorkDays: number; // Días laborables año (default 220 -> 2.420 €/año)
@@ -142,7 +120,6 @@ export interface BenefitsAndExtrasInput {
 }
 
 export interface PayrollInput {
-  mode: WorkerMode;
   direction: CalculationDirection;
   grossAnnual: number;
   targetNet: number;
@@ -176,7 +153,6 @@ export interface PayrollInput {
 
   useAeatWithholdingForMonthly: boolean;
 
-  civilServant: CivilServantInput;
   benefits: BenefitsAndExtrasInput;
 }
 
@@ -187,6 +163,7 @@ export interface BenefitItemSummary {
   exemptIrpf: number;
   taxableIrpf: number;
   exemptSS: boolean;
+  flexMode?: FlexCompensationMode;
   legalLimitLabel: string;
   note: string;
 }
@@ -270,10 +247,6 @@ export interface SocialSecurityBreakdown {
   solidaridadTramo2Trabajador: number;
   solidaridadTramo3Trabajador: number;
   solidaridadTotalTrabajador: number;
-  mufaceAnual: number;
-  mufaceMensual14: number;
-  derechosPasivosAnual: number;
-  derechosPasivosMensual14: number;
 
   totalTrabajadorAnual: number;
   totalTrabajadorMesOrdinario: number;
@@ -293,39 +266,11 @@ export interface SocialSecurityBreakdown {
   empresaATEP: number;
   empresaATEPRate: number;
   empresaSolidaridad: number;
-  empresaMuface: number;
   empresaBonificacionCeutaMelilla: number; // Ahorro 75 % en CC, Desempleo, FOGASA y FP para empresas en Ceuta/Melilla
   totalEmpresaAnual: number;
   totalEmpresaMensual: number;
   costeTotalEmpresaAnual: number;
   costeTotalEmpresaMensual: number;
-}
-
-export interface CivilServantGrossBreakdown {
-  subgroup: CivilServantSubgroup;
-  sueldoBaseOrd: number;
-  trieniosOrd: number;
-  complementoDestino: number;
-  complementoEspecifico: number;
-  productividad: number;
-  indemnizacionResidenciaBase: number;
-  indemnizacionResidenciaTrienios: number;
-  indemnizacionResidencia: number;
-  indemnizacionResidenciaLabel: string | null;
-  brutoMesOrdinario: number;
-
-  sueldoBaseExtra: number;
-  trieniosExtra: number;
-  destinoExtra: number;
-  especificoExtra: number;
-  brutoPagaExtra: number;
-
-  recorteExtraSueldoBasePorPaga: number;
-  recorteExtraTrieniosPorPaga: number;
-  recorteExtraTotalAnual: number;
-
-  brutoAnualTotal: number;
-  haberReguladorAnual: number;
 }
 
 export interface IrpfBreakdown {
@@ -382,7 +327,7 @@ export interface IrpfBreakdown {
 }
 
 export interface PayrollResult {
-  grossAnnual: number; // Salario bruto base (o funcionario)
+  grossAnnual: number; // Salario bruto base
   privatePlusResidenciaAnnual: number; // Plus residencia 25 % en Ceuta/Melilla (sector privado) si activado
   totalCompensationPackageAnnual: number; // Bruto base + plus residencia + bonus + dietas + regalos + beneficios extra empresa
   netAnnual: number; // Total valor neto disfrutado (dinero en banco + tarjetas/especie)
@@ -408,7 +353,6 @@ export interface PayrollResult {
   socialSecurity: SocialSecurityBreakdown;
   irpf: IrpfBreakdown;
   benefits: BenefitsBreakdown;
-  civilServantBreakdown: CivilServantGrossBreakdown | null;
   region: RegionFiscalData;
 }
 

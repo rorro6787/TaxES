@@ -14,6 +14,7 @@ import type {
 } from '../fiscal/types';
 import { formatEUR } from '../utils/format';
 import { countActiveAdvancedOptions } from './AdvancedOptionsModal';
+import { TruncateTooltip } from './TruncateTooltip';
 
 interface BasicSetupCardProps {
   input: PayrollInput;
@@ -126,7 +127,7 @@ export function BasicSetupCard({
                 className="salary-slider"
               />
 
-              <div className="grid grid-cols-5 gap-1.5">
+              <div translate="no" className="notranslate grid grid-cols-5 gap-1.5">
                 {SALARY_PRESETS.map((p) => (
                   <button
                     key={p.value}
@@ -426,14 +427,14 @@ export function BasicSetupCard({
           >
             <div className="flex items-center gap-2 min-w-0">
               <Gift className="h-4 w-4 shrink-0 text-emerald-600" />
-              <div className="truncate">
+              <TruncateTooltip>
                 <span>Retribución flexible y extras</span>
                 {benefitsBreakdown.flexIrpfSavingsAnnual > 0 && (
                   <span className="ml-1.5 inline-flex items-center gap-0.5 text-[11px] text-emerald-700">
                     <Sparkles className="h-3 w-3" />−{formatEUR(benefitsBreakdown.flexIrpfSavingsAnnual)}
                   </span>
                 )}
-              </div>
+              </TruncateTooltip>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {activeBenefitsCount > 0 && (
@@ -454,9 +455,9 @@ export function BasicSetupCard({
                 : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
             }`}
           >
-            <span className="flex items-center gap-2 min-w-0 truncate">
+            <span className="flex items-center gap-2 min-w-0">
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-slate-500" />
-              <span className="truncate">Más opciones personales y empresa</span>
+              <TruncateTooltip>Más opciones personales y empresa</TruncateTooltip>
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               {activeAdvancedCount > 0 && (

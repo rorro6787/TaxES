@@ -16,8 +16,13 @@ import {
   Utensils,
   X,
 } from 'lucide-react';
-import { createDefaultBenefitsInput } from '../fiscal/engine';
-import type { BenefitsAndExtrasInput, BenefitsBreakdown } from '../fiscal/types';
+import { createDefaultBenefitsInput, getFlexItemMode } from '../fiscal/engine';
+import type {
+  BenefitsAndExtrasInput,
+  BenefitsBreakdown,
+  FlexBenefitId,
+  FlexCompensationMode,
+} from '../fiscal/types';
 import { formatEUR } from '../utils/format';
 
 interface BenefitsDrawerProps {
@@ -50,6 +55,49 @@ export function BenefitsDrawer({
     onChange({ ...benefits, ...patch });
   };
 
+  const setItemMode = (id: FlexBenefitId, mode: FlexCompensationMode) => {
+    onChange({
+      ...benefits,
+      flexModes: {
+        ...(benefits.flexModes ?? {}),
+        [id]: mode,
+      },
+    });
+  };
+
+  const renderModeToggle = (id: FlexBenefitId) => {
+    const mode = getFlexItemMode(benefits, id);
+    return (
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
+        <span className="text-[10px] font-medium text-slate-500">Origen:</span>
+        <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-[10px]">
+          <button
+            type="button"
+            onClick={() => setItemMode(id, 'salary_sacrifice')}
+            className={`rounded-md px-2 py-0.5 font-semibold transition-all cursor-pointer ${
+              mode === 'salary_sacrifice'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            De mi bruto
+          </button>
+          <button
+            type="button"
+            onClick={() => setItemMode(id, 'company_extra')}
+            className={`rounded-md px-2 py-0.5 font-semibold transition-all cursor-pointer ${
+              mode === 'company_extra'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Extra empresa
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
       {/* Backdrop */}
@@ -68,7 +116,7 @@ export function BenefitsDrawer({
           e.preventDefault();
           onClose();
         }}
-        className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
+        className="relative z-10 flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
       >
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4">
@@ -121,38 +169,13 @@ export function BenefitsDrawer({
 
           {/* SECTION A: RETRIBUCIÓN FLEXIBLE */}
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">Retribución flexible</h3>
-                <p className="text-xs text-slate-500">
-                  Ahorra IRPF en tu tramo marginal manteniendo tu cotización a la SS.
-                </p>
-              </div>
-
-              <div className="inline-flex h-9 rounded-xl bg-slate-100 p-1 text-xs">
-                <button
-                  type="button"
-                  onClick={() => update({ flexMode: 'salary_sacrifice' })}
-                  className={`rounded-lg px-3 font-semibold transition-all cursor-pointer ${
-                    benefits.flexMode === 'salary_sacrifice'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Parte de mi bruto
-                </button>
-                <button
-                  type="button"
-                  onClick={() => update({ flexMode: 'company_extra' })}
-                  className={`rounded-lg px-3 font-semibold transition-all cursor-pointer ${
-                    benefits.flexMode === 'company_extra'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Extra empresa
-                </button>
-              </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                Retribución flexible y beneficios en especie
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Elige en cada beneficio si sale <strong className="text-slate-700">de tu bruto</strong> (ahorras IRPF sin cambiar tu sueldo total, máx. 30 %) o si lo paga la empresa <strong className="text-emerald-700">aparte</strong> (extra sobre tu salario).
+              </p>
             </div>
 
             {breakdown.flexExceeds30PctOrSmiCap && (
@@ -209,6 +232,7 @@ export function BenefitsDrawer({
                     Máx
                   </button>
                 </div>
+                {renderModeToggle('meal')}
               </div>
 
               {/* Tarjeta Transporte */}
@@ -250,6 +274,7 @@ export function BenefitsDrawer({
                     Máx
                   </button>
                 </div>
+                {renderModeToggle('transport')}
               </div>
 
               {/* Cheque Guardería */}
@@ -282,6 +307,7 @@ export function BenefitsDrawer({
                     €/año
                   </span>
                 </div>
+                {renderModeToggle('childcare')}
               </div>
 
               {/* Seguro Médico */}
@@ -330,6 +356,7 @@ export function BenefitsDrawer({
                     ))}
                   </select>
                 </div>
+                {renderModeToggle('health')}
               </div>
 
               {/* Formación */}
@@ -362,6 +389,7 @@ export function BenefitsDrawer({
                     €/año
                   </span>
                 </div>
+                {renderModeToggle('training')}
               </div>
 
               {/* Acciones empresa */}
@@ -394,6 +422,7 @@ export function BenefitsDrawer({
                     €/año
                   </span>
                 </div>
+                {renderModeToggle('shares')}
               </div>
             </div>
           </div>

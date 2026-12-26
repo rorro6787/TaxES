@@ -1,21 +1,33 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --app-zoom: 1;
   }
 
   html {
+    height: 100%;
     scroll-behavior: smooth;
   }
 
   body {
+    height: 100%;
     font-family: var(--font-sans);
     background-color: #f8fafc;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100%;
+  }
+
+  #root:has(> [data-split-scroll='true']) {
+    height: 100%;
   }
 }
 
@@ -108,4 +120,330 @@ input[type='range'].salary-slider::-moz-range-thumb {
   border: 3px solid #ffffff;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
   cursor: pointer;
+}
+
+/* Compact native zoom scroll slider in header */
+input[type='range'].zoom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type='range'].zoom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #059669;
+}
+
+input[type='range'].zoom-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   DARK MODE THEME (html.dark) — Cohesive slate/emerald dark palette
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #090e1a;
+  color: #f1f5f9;
+}
+
+/* Core surfaces */
+html.dark .bg-slate-50 {
+  background-color: #090e1a;
+}
+html.dark .bg-slate-50\/90,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/40 {
+  background-color: rgba(30, 41, 59, 0.55);
+}
+html.dark .bg-white {
+  background-color: #111827;
+}
+html.dark .bg-white\/90 {
+  background-color: rgba(17, 24, 39, 0.88);
+}
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/90,
+html.dark .bg-slate-100\/80 {
+  background-color: #1e293b;
+}
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70 {
+  background-color: #334155;
+}
+html.dark .bg-slate-900 {
+  background-color: #020617;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.2);
+}
+
+/* Hover backgrounds */
+html.dark .hover\:bg-slate-50:hover {
+  background-color: #1e293b;
+}
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/70:hover {
+  background-color: #273549;
+}
+html.dark .hover\:bg-slate-200:hover,
+html.dark .hover\:bg-slate-200\/80:hover,
+html.dark .hover\:bg-slate-200\/70:hover {
+  background-color: #334155;
+}
+html.dark .hover\:bg-slate-800:hover {
+  background-color: #1e293b;
+}
+
+/* Borders & Dividers */
+html.dark .border-slate-100 {
+  border-color: #1e293b;
+}
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-200\/80 {
+  border-color: #263348;
+}
+html.dark .border-slate-300,
+html.dark .border-slate-400 {
+  border-color: #3b4b63;
+}
+html.dark .border-slate-900 {
+  border-color: #10b981;
+}
+html.dark .hover\:border-slate-300:hover,
+html.dark .hover\:border-slate-400:hover {
+  border-color: #475569;
+}
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+  border-color: #1e293b;
+}
+html.dark .ring-slate-200 {
+  --tw-ring-color: #263348;
+}
+
+/* Neutral text hierarchy */
+html.dark .text-slate-900 {
+  color: #f8fafc;
+}
+html.dark .text-slate-800 {
+  color: #e2e8f0;
+}
+html.dark .text-slate-700 {
+  color: #cbd5e1;
+}
+html.dark .text-slate-600 {
+  color: #94a3b8;
+}
+html.dark .text-slate-500 {
+  color: #94a3b8;
+}
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover,
+html.dark .group:hover .group-hover\:text-slate-900 {
+  color: #f8fafc;
+}
+html.dark .hover\:text-slate-700:hover {
+  color: #e2e8f0;
+}
+
+/* Tinted semantic surfaces (emerald, blue, violet, amber, sky, indigo, rose) */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/50 {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+html.dark .bg-emerald-100,
+html.dark .hover\:bg-emerald-100\/70:hover,
+html.dark .hover\:bg-emerald-200\/80:hover {
+  background-color: rgba(16, 185, 129, 0.22);
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/90,
+html.dark .border-emerald-200\/80,
+html.dark .border-emerald-300 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+html.dark .text-emerald-950,
+html.dark .text-emerald-950\/80,
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-800\/80,
+html.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+html.dark .ring-emerald-200 {
+  --tw-ring-color: rgba(16, 185, 129, 0.35);
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/60,
+html.dark .bg-blue-50\/50 {
+  background-color: rgba(59, 130, 246, 0.14);
+}
+html.dark .border-blue-100,
+html.dark .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.32);
+}
+html.dark .text-blue-950,
+html.dark .text-blue-800,
+html.dark .text-blue-700,
+html.dark .text-blue-600 {
+  color: #93c5fd;
+}
+
+html.dark .bg-violet-50,
+html.dark .bg-violet-50\/70,
+html.dark .bg-violet-50\/60,
+html.dark .bg-violet-50\/50 {
+  background-color: rgba(139, 92, 246, 0.15);
+}
+html.dark .bg-violet-100 {
+  background-color: rgba(139, 92, 246, 0.22);
+}
+html.dark .border-violet-100,
+html.dark .border-violet-200 {
+  border-color: rgba(139, 92, 246, 0.35);
+}
+html.dark .text-violet-950,
+html.dark .text-violet-900,
+html.dark .text-violet-800,
+html.dark .text-violet-700 {
+  color: #c4b5fd;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-100,
+html.dark .bg-amber-100\/80 {
+  background-color: rgba(245, 158, 11, 0.15);
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fcd34d;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-sky-50\/70,
+html.dark .bg-sky-100 {
+  background-color: rgba(14, 165, 233, 0.15);
+}
+html.dark .border-sky-200,
+html.dark .border-sky-200\/90 {
+  border-color: rgba(14, 165, 233, 0.35);
+}
+html.dark .text-sky-950,
+html.dark .text-sky-800,
+html.dark .text-sky-800\/80,
+html.dark .text-sky-700 {
+  color: #7dd3fc;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/70 {
+  background-color: rgba(99, 102, 241, 0.15);
+}
+html.dark .border-indigo-200 {
+  border-color: rgba(99, 102, 241, 0.35);
+}
+html.dark .text-indigo-950,
+html.dark .text-indigo-900 {
+  color: #a5b4fc;
+}
+
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.18);
+}
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af;
+}
+
+/* Native form controls, sliders & scrollbars in dark mode */
+html.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+html.dark input[type='number'],
+html.dark select {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html.dark input[type='number']:focus,
+html.dark select:focus {
+  border-color: #10b981;
+}
+
+html.dark input[type='range'].salary-slider,
+html.dark input[type='range'].zoom-slider {
+  background: #334155;
+}
+
+html.dark input[type='range'].salary-slider::-webkit-slider-thumb,
+html.dark input[type='range'].zoom-slider::-webkit-slider-thumb {
+  background: #10b981;
+  border-color: #0f172a;
+}
+
+html.dark input[type='range'].salary-slider::-moz-range-thumb,
+html.dark input[type='range'].zoom-slider::-moz-range-thumb {
+  background: #10b981;
+  border-color: #0f172a;
+}
+
+html.dark .subtle-scrollbar {
+  scrollbar-color: #334155 transparent;
+}
+html.dark .subtle-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #334155;
+}
+html.dark .subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #475569;
+}
+
+/* SVG chart readability in dark mode */
+html.dark .fill-slate-500 {
+  fill: #94a3b8;
+}
+html.dark .fill-indigo-600 {
+  fill: #a5b4fc;
+}
+html.dark .fill-amber-600 {
+  fill: #fcd34d;
 }

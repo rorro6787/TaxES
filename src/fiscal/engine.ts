@@ -2,14 +2,10 @@ import {
   BENEFITS_LIMITS_2027,
   CEUTA_MELILLA_EMPRESA_BONIFICACION_2027,
   CEUTA_MELILLA_PLUS_RESIDENCIA_PRIVADO_RATE,
-  COMPLEMENTO_DESTINO_2027,
   DEDUCCION_SMI_2027,
   EMPLOYER_ATEP_SECTORS,
   ESCALA_ESTATAL_2027,
   ESCALA_RETENCIONES_AEAT_2027,
-  FUNCIONARIOS_CUOTAS,
-  FUNCIONARIOS_SUBGRUPOS_2027,
-  INDEMNIZACION_RESIDENCIA_2027,
   LIMITES_RETENCION_ART81,
   MINIMOS_ESTATALES_2027,
   NAVARRA_2027,
@@ -24,17 +20,15 @@ import type {
   BenefitsAndExtrasInput,
   BenefitsBreakdown,
   BracketBreakdownRow,
-  CivilServantGrossBreakdown,
-  CivilServantInput,
   CombinedBracketRow,
+  FlexBenefitId,
+  FlexCompensationMode,
   IrpfBreakdown,
   PayrollInput,
   PayrollResult,
   RegionalMinimums,
   RegionComparisonItem,
   RegionFiscalData,
-  RegionId,
-  ResidencyIslandZone,
   SocialSecurityBreakdown,
   TaxBracket,
 } from './types';
@@ -43,9 +37,17 @@ export function round2(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+export function getFlexItemMode(
+  b: BenefitsAndExtrasInput,
+  id: FlexBenefitId
+): FlexCompensationMode {
+  return b.flexModes?.[id] ?? b.flexMode;
+}
+
 export function createDefaultBenefitsInput(): BenefitsAndExtrasInput {
   return {
     flexMode: 'salary_sacrifice',
+    flexModes: {},
     mealVoucherAnnual: 0,
     mealVoucherWorkDays: 220,
     transportCardAnnual: 0,
@@ -74,7 +76,6 @@ export function createDefaultBenefitsInput(): BenefitsAndExtrasInput {
 
 export function createDefaultPayrollInput(): PayrollInput {
   return {
-    mode: 'cuenta_ajena',
     direction: 'bruto_a_neto',
     grossAnnual: 35000,
     targetNet: 2200,
@@ -108,19 +109,6 @@ export function createDefaultPayrollInput(): PayrollInput {
 
     useAeatWithholdingForMonthly: false,
 
-    civilServant: {
-      subgroup: 'A1',
-      trienios: 2,
-      nivelDestino: 26,
-      complementoEspecificoMensual: 680,
-      especificoEnPagaExtra: true,
-      productividadMensual: 0,
-      autoIndemnizacionResidencia: true,
-      residencyIslandZone: 'capitalinas',
-      indemnizacionResidenciaMensual: 0,
-      regime: 'rgss_muface',
-      aplicarCoeficienteReductorIT: false,
-    },
     benefits: createDefaultBenefitsInput(),
   };
 }
@@ -136,7 +124,14 @@ export function evaluateBenefitsAndExtras(
   const lim = BENEFITS_LIMITS_2027;
   const items: BenefitItemSummary[] = [];
 
-  // 1. Retribución flexible (art. 42 LIRPF)
+  // 1. Retribución flexible (art. 42 LIRPF) — cada beneficio puede ser 'salary_sacrifice' (de tu bruto) o 'company_extra' (extra empresa)
+  const mealMode = getFlexItemMode(b, 'meal');
+  const transportMode = getFlexItemMode(b, 'transport');
+  const childcareMode = getFlexItemMode(b, 'childcare');
+  const healthMode = getFlexItemMode(b, 'health');
+  const trainingMode = getFlexItemMode(b, 'training');
+  const sharesMode = getFlexItemMode(b, 'shares');
+
   const meal = Math.max(0, b.mealVoucherAnnual);
   const mealDays = Math.max(0, Math.min(260, Math.round(b.mealVoucherWorkDays || 220)));
   const mealMaxExempt = round2(mealDays * lim.mealVoucherMaxPerDay);
@@ -150,6 +145,7 @@ export function evaluateBenefitsAndExtras(
       exemptIrpf: round2(mealExempt),
       taxableIrpf: round2(meal - mealExempt),
       exemptSS: false,
+      flexMode: mealMode,
       legalLimitLabel: `Hasta 11 €/día (${mealDays} días = ${mealMaxExempt.toLocaleString('es-ES')} €/año)`,
       note: 'Exento de IRPF hasta 11 €/día laborable, pero sí cotiza a la Seguridad Social.',
     });
@@ -165,6 +161,7 @@ export function evaluateBenefitsAndExtras(
       exemptIrpf: round2(transportExempt),
       taxableIrpf: round2(transport - transportExempt),
       exemptSS: false,
+      flexMode: transportMode,
       legalLimitLabel: 'Hasta 1.500 €/año (125 €/mes)',
       note: 'Exento de IRPF hasta 1.500 €/año para transporte colectivo. Sí cotiza en Seguridad Social.',
     });
@@ -179,6 +176,7 @@ export function evaluateBenefitsAndExtras(
       exemptIrpf: round2(childcare),
       taxableIrpf: 0,
       exemptSS: false,
+      flexMode: childcareMode,
       legalLimitLabel: '100 % exento sin límite anual',
       note: 'Totalmente exento de IRPF para hijos de 0 a 3 años. Sí cotiza a la Seguridad Social.',
     });
@@ -200,6 +198,7 @@ export function evaluateBenefitsAndExtras(
       exemptIrpf: round2(healthExempt),
       taxableIrpf: round2(health - healthExempt),
       exemptSS: false,
+      flexMode: healthMode,
       legalLimitLabel: `500 €/pers. (1.500 € si discap.) → límite ${healthLimit.toLocaleString('es-ES')} €`,
       note: 'Exento de IRPF para trabajador, cónyuge e hijos hasta el tope. Sí cotiza en Seguridad Social.',
     });
@@ -214,6 +213,7 @@ export function evaluateBenefitsAndExtras(
       exemptIrpf: round2(training),
       taxableIrpf: 0,
       exemptSS: true,
+      flexMode: trainingMode,
       legalLimitLabel: '100 % exento de IRPF y de Seg. Social',
       note: 'La formación exigida para el puesto está exenta tanto de IRPF como de cotización a la Seguridad Social.',
     });
@@ -229,15 +229,49 @@ export function evaluateBenefitsAndExtras(
       exemptIrpf: round2(sharesExempt),
       taxableIrpf: round2(shares - sharesExempt),
       exemptSS: false,
+      flexMode: sharesMode,
       legalLimitLabel: 'Hasta 12.000 €/año (mantener 3 años)',
       note: 'Exento de IRPF hasta 12.000 €/año si se ofrece a toda la plantilla y se mantiene 3 años.',
     });
   }
 
-  // Totales de retribución flexible
+  // Totales de retribución flexible divididos por origen (sustitución salarial vs extra empresa)
+  const art423Items: Array<{ total: number; exempt: number; mode: FlexCompensationMode }> = [
+    { total: meal, exempt: mealExempt, mode: mealMode },
+    { total: transport, exempt: transportExempt, mode: transportMode },
+    { total: childcare, exempt: childcare, mode: childcareMode },
+    { total: health, exempt: healthExempt, mode: healthMode },
+    { total: shares, exempt: sharesExempt, mode: sharesMode },
+  ];
+
   const totalFlexAnnual = round2(meal + transport + childcare + health + training + shares);
-  const flexArt423Total = round2(meal + transport + childcare + health + shares);
-  const flexArt423ExemptRaw = round2(mealExempt + transportExempt + childcare + healthExempt + sharesExempt);
+
+  const sacrificeArt423Total = round2(
+    art423Items
+      .filter((x) => x.mode === 'salary_sacrifice')
+      .reduce((acc, x) => acc + x.total, 0)
+  );
+  const sacrificeArt423ExemptRaw = round2(
+    art423Items
+      .filter((x) => x.mode === 'salary_sacrifice')
+      .reduce((acc, x) => acc + x.exempt, 0)
+  );
+  const sacrificeTraining = trainingMode === 'salary_sacrifice' ? round2(training) : 0;
+
+  const extraArt423Total = round2(
+    art423Items
+      .filter((x) => x.mode === 'company_extra')
+      .reduce((acc, x) => acc + x.total, 0)
+  );
+  const extraArt423Exempt = round2(
+    art423Items
+      .filter((x) => x.mode === 'company_extra')
+      .reduce((acc, x) => acc + x.exempt, 0)
+  );
+  const extraTraining = trainingMode === 'company_extra' ? round2(training) : 0;
+  const extraFlexTotal = round2(extraArt423Total + extraTraining);
+  const extraFlexExemptIrpf = round2(extraArt423Exempt + extraTraining);
+  const extraFlexTaxableIrpf = round2(Math.max(0, extraFlexTotal - extraFlexExemptIrpf));
 
   // Tope legal art. 26.1 ET en sustitución salarial: máx. 30 % del bruto y dejando >= SMI (18.004 €) en dinero
   const maxAllowedSacrificeAnnual = round2(
@@ -251,15 +285,16 @@ export function evaluateBenefitsAndExtras(
   );
 
   const flexExceeds30PctOrSmiCap =
-    b.flexMode === 'salary_sacrifice' && flexArt423Total > maxAllowedSacrificeAnnual + 0.01;
+    sacrificeArt423Total > maxAllowedSacrificeAnnual + 0.01;
 
   // En sustitución salarial, la exención efectiva en especie (art. 42.3) no puede superar el tope del 30 % / SMI
-  const effectiveArt423Exempt =
-    b.flexMode === 'salary_sacrifice'
-      ? Math.min(flexArt423ExemptRaw, maxAllowedSacrificeAnnual)
-      : flexArt423ExemptRaw;
+  const effectiveSacrificeArt423Exempt = Math.min(
+    sacrificeArt423ExemptRaw,
+    maxAllowedSacrificeAnnual
+  );
+  const sacrificeExemptIrpf = round2(effectiveSacrificeArt423Exempt + sacrificeTraining);
 
-  const flexExemptIrpfAnnual = round2(effectiveArt423Exempt + training);
+  const flexExemptIrpfAnnual = round2(sacrificeExemptIrpf + extraFlexExemptIrpf);
   const flexTaxableIrpfAnnual = round2(Math.max(0, totalFlexAnnual - flexExemptIrpfAnnual));
 
   // 2. Extras adicionales (Bonus, Teletrabajo, Regalos)
@@ -367,66 +402,36 @@ export function evaluateBenefitsAndExtras(
     });
   }
 
-  // Cálculo de bases combinadas para SS y para IRPF
+  // Cálculo de bases combinadas para SS y para IRPF (soporta mezcla real de "de mi bruto" + "extra empresa")
   // - Formación NO cotiza SS.
   // - Ticket comida, transporte, guardería, seguro médico y acciones SÍ cotizan SS.
   // - Kilometraje y dietas exentos NO cotizan SS ni tributan IRPF.
-  const flexSubjectToSS = flexArt423Total;
-
-  let ssComputableGrossAnnual: number;
-  let irpfTaxableGrossAnnual: number;
-  let totalCompanyExtraCostBeforeSS: number;
-
-  if (b.flexMode === 'salary_sacrifice') {
-    // La retribución flexible sale del bruto base (salvo formación que reduce base SS)
-    ssComputableGrossAnnual = round2(
-      Math.max(0, baseGrossAnnual - training) +
-        bonusAnnual +
-        teleworkAnnual +
-        giftsAnnual +
-        mileageTaxableAnnual +
-        perDiemTaxableAnnual
-    );
-    irpfTaxableGrossAnnual = round2(
-      Math.max(0, baseGrossAnnual - flexExemptIrpfAnnual) +
-        bonusTaxableForIrpf +
-        teleworkAnnual +
-        giftsAnnual +
-        mileageTaxableAnnual +
-        perDiemTaxableAnnual
-    );
-    totalCompanyExtraCostBeforeSS = round2(
-      bonusAnnual + teleworkAnnual + giftsAnnual + mileageTotalAnnual + perDiemTotalAnnual
-    );
-  } else {
-    // Beneficio extra pagado por la empresa POR ENCIMA del bruto base
-    ssComputableGrossAnnual = round2(
-      baseGrossAnnual +
-        flexSubjectToSS +
-        bonusAnnual +
-        teleworkAnnual +
-        giftsAnnual +
-        mileageTaxableAnnual +
-        perDiemTaxableAnnual
-    );
-    irpfTaxableGrossAnnual = round2(
-      baseGrossAnnual +
-        flexTaxableIrpfAnnual +
-        bonusTaxableForIrpf +
-        teleworkAnnual +
-        giftsAnnual +
-        mileageTaxableAnnual +
-        perDiemTaxableAnnual
-    );
-    totalCompanyExtraCostBeforeSS = round2(
-      totalFlexAnnual +
-        bonusAnnual +
-        teleworkAnnual +
-        giftsAnnual +
-        mileageTotalAnnual +
-        perDiemTotalAnnual
-    );
-  }
+  const ssComputableGrossAnnual = round2(
+    Math.max(0, baseGrossAnnual - sacrificeTraining) +
+      extraArt423Total +
+      bonusAnnual +
+      teleworkAnnual +
+      giftsAnnual +
+      mileageTaxableAnnual +
+      perDiemTaxableAnnual
+  );
+  const irpfTaxableGrossAnnual = round2(
+    Math.max(0, baseGrossAnnual - sacrificeExemptIrpf) +
+      extraFlexTaxableIrpf +
+      bonusTaxableForIrpf +
+      teleworkAnnual +
+      giftsAnnual +
+      mileageTaxableAnnual +
+      perDiemTaxableAnnual
+  );
+  const totalCompanyExtraCostBeforeSS = round2(
+    extraFlexTotal +
+      bonusAnnual +
+      teleworkAnnual +
+      giftsAnnual +
+      mileageTotalAnnual +
+      perDiemTotalAnnual
+  );
 
   const totalExemptExpensesCashAnnual = round2(mileageExemptAnnual + perDiemExemptAnnual);
   const totalInKindValueAnnual = round2(totalFlexAnnual + giftsAnnual);
@@ -461,122 +466,14 @@ export function evaluateBenefitsAndExtras(
   };
 }
 
-export function getResidencyZoneForRegion(
-  regionId: RegionId,
-  islandZone: 'capitalinas' | 'otras_islas'
-): ResidencyIslandZone | null {
-  if (regionId === 'ceuta' || regionId === 'melilla') return 'ceuta_melilla';
-  if (regionId === 'canarias') {
-    return islandZone === 'otras_islas' ? 'canarias_otras_islas' : 'canarias_capitalinas';
-  }
-  if (regionId === 'baleares') {
-    return islandZone === 'otras_islas' ? 'baleares_otras_islas' : 'baleares_mallorca';
-  }
-  return null;
-}
-
 /**
- * Calcula las retribuciones brutas exactas de un funcionario público en 2027 (RDL 37/2026),
- * incluyendo la indemnización por residencia oficial en Ceuta, Melilla, Canarias y Baleares (12 pagas).
- */
-export function calculateCivilServantGross(
-  cs: CivilServantInput,
-  regionId?: RegionId
-): CivilServantGrossBreakdown {
-  const sub = FUNCIONARIOS_SUBGRUPOS_2027[cs.subgroup];
-  const trieniosCount = Math.max(0, Math.floor(cs.trienios));
-  const nivel = Math.min(30, Math.max(1, Math.round(cs.nivelDestino)));
-
-  const sueldoBaseOrd = sub.sueldoBaseMensual;
-  const trieniosOrd = round2(sub.trienioMensual * trieniosCount);
-  const complementoDestino = COMPLEMENTO_DESTINO_2027[nivel] ?? 0;
-  const complementoEspecifico = Math.max(0, cs.complementoEspecificoMensual);
-  const productividad = Math.max(0, cs.productividadMensual);
-
-  let indemnizacionResidenciaBase = 0;
-  let indemnizacionResidenciaTrienios = 0;
-  let indemnizacionResidencia = 0;
-  let indemnizacionResidenciaLabel: string | null = null;
-
-  const zone = regionId ? getResidencyZoneForRegion(regionId, cs.residencyIslandZone) : null;
-  if (cs.autoIndemnizacionResidencia && zone) {
-    const table = INDEMNIZACION_RESIDENCIA_2027[zone];
-    const entry = table.bySubgroup[cs.subgroup];
-    indemnizacionResidenciaBase = entry.baseMensual;
-    indemnizacionResidenciaTrienios = round2(entry.trienioMensual * trieniosCount);
-    indemnizacionResidencia = round2(
-      indemnizacionResidenciaBase + indemnizacionResidenciaTrienios
-    );
-    indemnizacionResidenciaLabel = table.label;
-  } else {
-    indemnizacionResidenciaBase = Math.max(0, cs.indemnizacionResidenciaMensual);
-    indemnizacionResidencia = indemnizacionResidenciaBase;
-    indemnizacionResidenciaLabel = indemnizacionResidencia > 0 ? 'Cuantía manual' : null;
-  }
-
-  const brutoMesOrdinario = round2(
-    sueldoBaseOrd +
-      trieniosOrd +
-      complementoDestino +
-      complementoEspecifico +
-      productividad +
-      indemnizacionResidencia
-  );
-
-  const sueldoBaseExtra = sub.sueldoBaseExtra;
-  const trieniosExtra = round2(sub.trienioExtra * trieniosCount);
-  const destinoExtra = complementoDestino;
-  const especificoExtra = cs.especificoEnPagaExtra ? complementoEspecifico : 0;
-
-  const brutoPagaExtra = round2(
-    sueldoBaseExtra + trieniosExtra + destinoExtra + especificoExtra
-  );
-
-  const recorteExtraSueldoBasePorPaga = round2(sueldoBaseOrd - sueldoBaseExtra);
-  const recorteExtraTrieniosPorPaga = round2(trieniosOrd - trieniosExtra);
-  const recorteExtraTotalAnual = round2(
-    (recorteExtraSueldoBasePorPaga + recorteExtraTrieniosPorPaga) * 2
-  );
-
-  const brutoAnualTotal = round2(brutoMesOrdinario * 12 + brutoPagaExtra * 2);
-
-  return {
-    subgroup: cs.subgroup,
-    sueldoBaseOrd,
-    trieniosOrd,
-    complementoDestino,
-    complementoEspecifico,
-    productividad,
-    indemnizacionResidenciaBase,
-    indemnizacionResidenciaTrienios,
-    indemnizacionResidencia,
-    indemnizacionResidenciaLabel,
-    brutoMesOrdinario,
-
-    sueldoBaseExtra,
-    trieniosExtra,
-    destinoExtra,
-    especificoExtra,
-    brutoPagaExtra,
-
-    recorteExtraSueldoBasePorPaga,
-    recorteExtraTrieniosPorPaga,
-    recorteExtraTotalAnual,
-
-    brutoAnualTotal,
-    haberReguladorAnual: sub.haberReguladorAnual,
-  };
-}
-
-/**
- * Calcula las cotizaciones a Seguridad Social 2027 (RDL 46/2026), MUFACE y Clases Pasivas,
+ * Calcula las cotizaciones a Seguridad Social 2027 (RDL 46/2026) en el Régimen General,
  * tanto del trabajador como del lado de la empresa.
  */
 export function calculateSocialSecurity(
   input: PayrollInput,
   ssComputableGrossAnnual: number,
-  totalCompanyCashAndKindBeforeSS: number,
-  csBreakdown: CivilServantGrossBreakdown | null
+  totalCompanyCashAndKindBeforeSS: number
 ): SocialSecurityBreakdown {
   const ss = SEGURIDAD_SOCIAL_2027;
   const sectorAtepRate =
@@ -601,10 +498,6 @@ export function calculateSocialSecurity(
       solidaridadTramo2Trabajador: 0,
       solidaridadTramo3Trabajador: 0,
       solidaridadTotalTrabajador: 0,
-      mufaceAnual: 0,
-      mufaceMensual14: 0,
-      derechosPasivosAnual: 0,
-      derechosPasivosMensual14: 0,
       totalTrabajadorAnual: 0,
       totalTrabajadorMesOrdinario: 0,
       totalTrabajadorPagaExtra: 0,
@@ -622,7 +515,6 @@ export function calculateSocialSecurity(
       empresaATEP: 0,
       empresaATEPRate: 0,
       empresaSolidaridad: 0,
-      empresaMuface: 0,
       empresaBonificacionCeutaMelilla: 0,
       totalEmpresaAnual: 0,
       totalEmpresaMensual: 0,
@@ -631,77 +523,9 @@ export function calculateSocialSecurity(
     };
   }
 
-  // Funcionario < 2011 Clases Pasivas + MUFACE
-  if (
-    input.mode === 'funcionario' &&
-    input.civilServant.regime === 'clases_pasivas_muface' &&
-    csBreakdown
-  ) {
-    const haber = csBreakdown.haberReguladorAnual;
-    const mufaceAnual = round2(haber * FUNCIONARIOS_CUOTAS.mufaceTrabajadorRate);
-    const mufaceMensual14 = round2(mufaceAnual / 14);
-    const derechosPasivosAnual = round2(haber * FUNCIONARIOS_CUOTAS.derechosPasivosRate);
-    const derechosPasivosMensual14 = round2(derechosPasivosAnual / 14);
-
-    const totalTrabajadorAnual = round2(mufaceAnual + derechosPasivosAnual);
-    const totalPorPaga14 = round2(mufaceMensual14 + derechosPasivosMensual14);
-    const empresaMuface = round2(haber * FUNCIONARIOS_CUOTAS.mufaceEstadoRate);
-    const costeTotalEmpresaAnual = round2(totalCompanyCashAndKindBeforeSS + empresaMuface);
-
-    return {
-      baseMensualAplicada: round2(haber / 14),
-      baseAnualAplicada: haber,
-      cappedAtMax: false,
-      flooredAtMin: false,
-      excessMonthlyOverMax: 0,
-      contingenciasComunes: 0,
-      contingenciasComunesRate: 0,
-      desempleo: 0,
-      desempleoRate: 0,
-      formacionProfesional: 0,
-      formacionProfesionalRate: 0,
-      meiTrabajador: 0,
-      meiTrabajadorRate: 0,
-      solidaridadTramo1Trabajador: 0,
-      solidaridadTramo2Trabajador: 0,
-      solidaridadTramo3Trabajador: 0,
-      solidaridadTotalTrabajador: 0,
-      mufaceAnual,
-      mufaceMensual14,
-      derechosPasivosAnual,
-      derechosPasivosMensual14,
-      totalTrabajadorAnual,
-      totalTrabajadorMesOrdinario: totalPorPaga14,
-      totalTrabajadorPagaExtra: totalPorPaga14,
-      effectiveWorkerRate:
-        totalCompanyCashAndKindBeforeSS > 0
-          ? round2((totalTrabajadorAnual / totalCompanyCashAndKindBeforeSS) * 100)
-          : 0,
-      empresaCC: 0,
-      empresaCCRate: 0,
-      empresaDesempleo: 0,
-      empresaDesempleoRate: 0,
-      empresaFogasa: 0,
-      empresaFogasaRate: 0,
-      empresaFP: 0,
-      empresaFPRate: 0,
-      empresaMEI: 0,
-      empresaMEIRate: 0,
-      empresaATEP: 0,
-      empresaATEPRate: 0,
-      empresaSolidaridad: 0,
-      empresaMuface,
-      empresaBonificacionCeutaMelilla: 0,
-      totalEmpresaAnual: empresaMuface,
-      totalEmpresaMensual: round2(empresaMuface / 12),
-      costeTotalEmpresaAnual,
-      costeTotalEmpresaMensual: round2(costeTotalEmpresaAnual / 12),
-    };
-  }
-
   // Régimen General
   const monthlyGrossProrated = ssComputableGrossAnnual / 12;
-  const applyFloor = input.mode === 'cuenta_ajena' && !input.isPartTime;
+  const applyFloor = !input.isPartTime;
 
   const flooredAtMin = applyFloor && monthlyGrossProrated < ss.baseMinimaMensual;
   const cappedAtMax = monthlyGrossProrated > ss.baseMaximaMensual;
@@ -715,56 +539,20 @@ export function calculateSocialSecurity(
   const baseAnualAplicada = round2(baseMensualAplicada * 12);
   const excessMonthlyOverMax = Math.max(0, monthlyGrossProrated - ss.baseMaximaMensual);
 
-  let ccRateWorker: number = ss.trabajadorCC;
-  let ccRateEmployer: number = ss.empresaCC;
-  let desempleoRateWorker: number =
+  const ccRateWorker: number = ss.trabajadorCC;
+  const ccRateEmployer: number = ss.empresaCC;
+  const desempleoRateWorker: number =
     input.contractType === 'indefinido'
       ? ss.trabajadorDesempleoIndefinido
       : ss.trabajadorDesempleoTemporal;
-  let desempleoRateEmployer: number =
+  const desempleoRateEmployer: number =
     input.contractType === 'indefinido'
       ? ss.empresaDesempleoIndefinido
       : ss.empresaDesempleoTemporal;
-  let fpRateWorker: number = ss.trabajadorFP;
-  let fpRateEmployer: number = ss.empresaFP;
-  let fogasaRateEmployer: number = ss.empresaFogasa;
-  let atepRateEmployer: number = sectorAtepRate;
-  let mufaceAnual = 0;
-  let mufaceMensual14 = 0;
-  let empresaMuface = 0;
-
-  if (input.mode === 'funcionario' && csBreakdown) {
-    const reg = input.civilServant.regime;
-    fogasaRateEmployer = 0;
-    atepRateEmployer = ss.empresaATEPReferencia;
-
-    if (reg === 'rgss_muface' || reg === 'rgss_general') {
-      desempleoRateWorker = 0;
-      desempleoRateEmployer = 0;
-      fpRateWorker = 0;
-      fpRateEmployer = 0;
-
-      if (reg === 'rgss_muface') {
-        mufaceAnual = round2(
-          csBreakdown.haberReguladorAnual * FUNCIONARIOS_CUOTAS.mufaceTrabajadorRate
-        );
-        mufaceMensual14 = round2(mufaceAnual / 14);
-        empresaMuface = round2(
-          csBreakdown.haberReguladorAnual * FUNCIONARIOS_CUOTAS.mufaceEstadoRate
-        );
-        if (input.civilServant.aplicarCoeficienteReductorIT) {
-          ccRateWorker = round2(ss.trabajadorCC * (1 - ss.coeficienteReductorIT));
-          ccRateEmployer = round2(ss.empresaCC * (1 - ss.coeficienteReductorIT));
-        }
-      }
-    } else if (reg === 'interino_vacante') {
-      desempleoRateWorker = ss.trabajadorDesempleoIndefinido;
-      desempleoRateEmployer = ss.empresaDesempleoIndefinido;
-    } else if (reg === 'interino_temporal') {
-      desempleoRateWorker = ss.trabajadorDesempleoTemporal;
-      desempleoRateEmployer = ss.empresaDesempleoTemporal;
-    }
-  }
+  const fpRateWorker: number = ss.trabajadorFP;
+  const fpRateEmployer: number = ss.empresaFP;
+  const fogasaRateEmployer: number = ss.empresaFogasa;
+  const atepRateEmployer: number = sectorAtepRate;
 
   const contingenciasComunes = round2(baseAnualAplicada * (ccRateWorker / 100));
   const desempleo = round2(baseAnualAplicada * (desempleoRateWorker / 100));
@@ -792,17 +580,15 @@ export function calculateSocialSecurity(
     solidaridadTramo1Trabajador + solidaridadTramo2Trabajador + solidaridadTramo3Trabajador
   );
 
-  const totalRgssTrabajadorAnual = round2(
+  const totalTrabajadorAnual = round2(
     contingenciasComunes +
       desempleo +
       formacionProfesional +
       meiTrabajador +
       solidaridadTotalTrabajador
   );
-
-  const totalTrabajadorAnual = round2(totalRgssTrabajadorAnual + mufaceAnual);
-  const totalTrabajadorMesOrdinario = round2(totalRgssTrabajadorAnual / 12 + mufaceMensual14);
-  const totalTrabajadorPagaExtra = mufaceMensual14;
+  const totalTrabajadorMesOrdinario = round2(totalTrabajadorAnual / 12);
+  const totalTrabajadorPagaExtra = 0;
 
   // Cotizaciones a cargo de la empresa (patronales)
   const empresaCC = round2(baseAnualAplicada * (ccRateEmployer / 100));
@@ -820,7 +606,6 @@ export function calculateSocialSecurity(
   // Bonificación empresarial 75 % en Ceuta y Melilla (art. 31 RDL 1/2023 mod. RDL 22/2026)
   // Aplica a CC, Desempleo, FOGASA y FP en contratos indefinidos (sectores cualificados); excluye MEI y AT/EP
   const applyEmployerBonusCM =
-    input.mode === 'cuenta_ajena' &&
     input.contractType === 'indefinido' &&
     (input.regionId === 'ceuta' || input.regionId === 'melilla') &&
     input.applyCeutaMelillaEmployerBonus75;
@@ -841,8 +626,7 @@ export function calculateSocialSecurity(
         empresaFP +
         empresaMEI +
         empresaATEP +
-        empresaSolidaridad +
-        empresaMuface -
+        empresaSolidaridad -
         empresaBonificacionCeutaMelilla
     )
   );
@@ -866,10 +650,6 @@ export function calculateSocialSecurity(
     solidaridadTramo2Trabajador,
     solidaridadTramo3Trabajador,
     solidaridadTotalTrabajador,
-    mufaceAnual,
-    mufaceMensual14,
-    derechosPasivosAnual: 0,
-    derechosPasivosMensual14: 0,
     totalTrabajadorAnual,
     totalTrabajadorMesOrdinario,
     totalTrabajadorPagaExtra,
@@ -890,7 +670,6 @@ export function calculateSocialSecurity(
     empresaATEP,
     empresaATEPRate: atepRateEmployer,
     empresaSolidaridad,
-    empresaMuface,
     empresaBonificacionCeutaMelilla,
     totalEmpresaAnual,
     totalEmpresaMensual: round2(totalEmpresaAnual / 12),
@@ -1701,22 +1480,15 @@ export function calculatePayrollFromGross(
   grossAnnualOverride?: number
 ): PayrollResult {
   const region = REGIONS_2027[input.regionId];
-  const civilServantBreakdown =
-    input.mode === 'funcionario'
-      ? calculateCivilServantGross(input.civilServant, input.regionId)
-      : null;
 
   const rawBaseGross = round2(
     grossAnnualOverride !== undefined
       ? Math.max(0, grossAnnualOverride)
-      : civilServantBreakdown
-        ? civilServantBreakdown.brutoAnualTotal
-        : Math.max(0, input.grossAnnual)
+      : Math.max(0, input.grossAnnual)
   );
 
   // Plus de residencia +25 % en sector privado para Ceuta y Melilla (si el usuario lo activa aparte del salario base)
   const privatePlusResidenciaAnnual =
-    input.mode === 'cuenta_ajena' &&
     (input.regionId === 'ceuta' || input.regionId === 'melilla') &&
     input.applyCeutaMelillaPrivatePlus25
       ? round2(rawBaseGross * CEUTA_MELILLA_PLUS_RESIDENCIA_PRIVADO_RATE)
@@ -1733,8 +1505,7 @@ export function calculatePayrollFromGross(
   const socialSecurityBase = calculateSocialSecurity(
     input,
     benRaw.ssComputableGrossAnnual,
-    totalCompensationPackageAnnual,
-    civilServantBreakdown
+    totalCompensationPackageAnnual
   );
 
   // 2. Ingreso a cuenta sobre regalos de empresa si lo asume la empresa (art. 43.2 LIRPF)
@@ -1799,8 +1570,7 @@ export function calculatePayrollFromGross(
     const ssNoBonus = calculateSocialSecurity(
       noBonusInput,
       benNoBonus.ssComputableGrossAnnual,
-      round2(baseGrossAnnual + benNoBonus.totalCompanyExtraCostBeforeSS),
-      civilServantBreakdown
+      round2(baseGrossAnnual + benNoBonus.totalCompanyExtraCostBeforeSS)
     );
     const irpfNoBonus = calculateIrpfByRegime(
       noBonusInput,
@@ -1840,7 +1610,7 @@ export function calculatePayrollFromGross(
   );
   const netAnnual = round2(netCashBankAnnual + benefits.totalInKindValueAnnual);
 
-  const payFrequency = input.mode === 'funcionario' ? 14 : input.payFrequency;
+  const payFrequency = input.payFrequency;
 
   // Desglose mensual ordinario y paga extra
   // Nota: el bonus puntual se excluye de la nómina mensual fija para no inflar artificialmente el mes normal
@@ -1859,26 +1629,7 @@ export function calculatePayrollFromGross(
   let netoMesOrdinario = 0;
   let netoPagaExtra = 0;
 
-  if (input.mode === 'funcionario' && civilServantBreakdown) {
-    brutoMesOrdinario = civilServantBreakdown.brutoMesOrdinario;
-    brutoPagaExtra = civilServantBreakdown.brutoPagaExtra;
-    const irpfRatio = baseGrossAnnual > 0 ? rawEffectiveIrpf / baseGrossAnnual : 0;
-    irpfMesOrdinario = round2(brutoMesOrdinario * irpfRatio);
-    irpfPagaExtra = round2(brutoPagaExtra * irpfRatio);
-    ssMesOrdinario = socialSecurity.totalTrabajadorMesOrdinario;
-    ssPagaExtra = socialSecurity.totalTrabajadorPagaExtra;
-    netoMesOrdinario = round2(
-      Math.max(
-        0,
-        brutoMesOrdinario -
-          ssMesOrdinario -
-          irpfMesOrdinario +
-          (benefits.totalExemptExpensesCashAnnual + benefits.teleworkAnnual) / 12 -
-          (benefits.flexMode === 'salary_sacrifice' ? benefits.totalFlexAnnual / 12 : 0)
-      )
-    );
-    netoPagaExtra = round2(Math.max(0, brutoPagaExtra - ssPagaExtra - irpfPagaExtra));
-  } else if (payFrequency === 12) {
+  if (payFrequency === 12) {
     brutoMesOrdinario = round2(baseGrossAnnual / 12);
     irpfMesOrdinario = round2(annualIrpfRegular / 12);
     ssMesOrdinario = round2(socialSecurity.totalTrabajadorAnual / 12);
@@ -1923,7 +1674,6 @@ export function calculatePayrollFromGross(
     socialSecurity,
     irpf,
     benefits,
-    civilServantBreakdown,
     region,
   };
 }
@@ -1934,7 +1684,7 @@ export function solveGrossFromTargetNet(
   period: 'monthly' | 'annual'
 ): PayrollResult {
   const safeTarget = Math.max(0, targetNet);
-  const evalInput: PayrollInput = { ...input, mode: 'cuenta_ajena', direction: 'bruto_a_neto' };
+  const evalInput: PayrollInput = { ...input, direction: 'bruto_a_neto' };
 
   if (safeTarget === 0) {
     return calculatePayrollFromGross(evalInput, 0);
@@ -1965,7 +1715,7 @@ export function solveGrossFromTargetNet(
 }
 
 export function calculatePayroll(input: PayrollInput): PayrollResult {
-  if (input.mode === 'cuenta_ajena' && input.direction === 'neto_a_bruto') {
+  if (input.direction === 'neto_a_bruto') {
     return solveGrossFromTargetNet(input, input.targetNet, input.targetNetPeriod);
   }
   return calculatePayrollFromGross(input);

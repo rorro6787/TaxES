@@ -19,6 +19,7 @@ import { IrpfBracketsPanel } from './components/IrpfBracketsPanel';
 import { OverviewStory } from './components/OverviewStory';
 import { RegionComparator } from './components/RegionComparator';
 import { SalaryChartsPanel } from './components/SalaryChartsPanel';
+import { TruncateTooltip } from './components/TruncateTooltip';
 import {
   calculatePayroll,
   compareAllRegions,
@@ -26,6 +27,8 @@ import {
 } from './fiscal/engine';
 import type { PayrollInput, RegionId } from './fiscal/types';
 import { formatEUR, formatPct } from './utils/format';
+import { applyNativePageZoom, loadSavedZoom, saveZoom } from './utils/pageZoom';
+import { applyTheme, loadInitialTheme, saveTheme, type ThemeMode } from './utils/theme';
 
 type ResultTab = 'resumen' | 'graficos' | 'tramos' | 'coste_empresa' | 'comparador' | 'guia';
 
@@ -43,11 +46,42 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ResultTab>('resumen');
   const [benefitsOpen, setBenefitsOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [zoomPct, setZoomPct] = useState<number>(() => loadSavedZoom());
+  const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1440,
+    height: typeof window !== 'undefined' ? window.innerHeight : 900,
+  }));
   const tabContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const applied = applyNativePageZoom(zoomPct);
+    saveZoom(applied);
+  }, [zoomPct]);
+
+  useEffect(() => {
+    applyTheme(theme);
+    saveTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     tabContentRef.current?.scrollTo({ top: 0 });
   }, [activeTab]);
+
+  const zoomFactor = zoomPct / 100;
+  const effectiveWidth = viewport.width / zoomFactor;
+  const effectiveHeight = viewport.height / zoomFactor;
+  const isDesktopGrid = effectiveWidth >= 1024;
+  const minSplitHeight = effectiveWidth >= 1260 ? 640 : 740;
+  const useSplitScroll = isDesktopGrid && effectiveHeight >= minSplitHeight;
 
   const result = useMemo(() => calculatePayroll(input), [input]);
 
@@ -78,14 +112,48 @@ export default function App() {
       : 0;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 flex flex-col lg:h-dvh lg:overflow-hidden">
-      <Header region={result.region} onReset={handleReset} />
+    <div
+      data-split-scroll={useSplitScroll ? 'true' : 'false'}
+      className={`bg-slate-50 text-slate-900 flex flex-col ${
+        useSplitScroll
+          ? 'h-full overflow-hidden'
+          : 'min-h-full overflow-x-clip'
+      }`}
+    >
+      <Header
+        region={result.region}
+        zoomPct={zoomPct}
+        onZoomChange={setZoomPct}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onReset={handleReset}
+      />
 
       {/* WIDE RESPONSIVE SPLIT WORKSPACE */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:flex lg:min-h-0 lg:flex-col lg:px-8 lg:py-5">
-        <div className="grid grid-cols-1 items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[350px_minmax(0,1fr)] lg:items-stretch xl:grid-cols-[370px_minmax(0,1fr)] 2xl:grid-cols-[400px_minmax(0,1fr)]">
+      <main
+        className={`mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 ${
+          useSplitScroll ? 'flex min-h-0 flex-col py-5' : ''
+        }`}
+      >
+        <div
+          className={`grid gap-6 ${
+            isDesktopGrid
+              ? effectiveWidth >= 1536
+                ? 'grid-cols-[400px_minmax(0,1fr)]'
+                : effectiveWidth >= 1280
+                  ? 'grid-cols-[370px_minmax(0,1fr)]'
+                  : 'grid-cols-[350px_minmax(0,1fr)]'
+              : 'grid-cols-1'
+          } ${useSplitScroll ? 'min-h-0 flex-1 items-stretch' : 'items-start'}`}
+        >
           {/* LEFT COLUMN: INDEPENDENTLY SCROLLABLE CONFIGURATOR */}
-          <aside className="subtle-scrollbar lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+          <aside
+            className={
+              useSplitScroll
+                ? 'subtle-scrollbar h-full min-h-0 overflow-y-auto pr-1'
+                : ''
+            }
+          >
             <BasicSetupCard
               input={input}
               benefitsBreakdown={result.benefits}
@@ -99,15 +167,19 @@ export default function App() {
           </aside>
 
           {/* RIGHT COLUMN: LIVE KPI STRIP + LEVEL TABS + SCROLLABLE ACTIVE VIEW */}
-          <section className="flex min-w-0 flex-col gap-5 lg:h-full lg:min-h-0">
+          <section
+            className={`@container flex min-w-0 flex-col gap-5 ${
+              useSplitScroll ? 'h-full min-h-0' : ''
+            }`}
+          >
             {/* ALWAYS-VISIBLE 4-KPI SUMMARY BAR */}
-            <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:gap-4">
+            <div className="grid shrink-0 grid-cols-1 gap-3 @[480px]:grid-cols-2 @[820px]:grid-cols-4 2xl:gap-4">
               {/* KPI 1: Neto mensual (Hero) */}
-              <div className="rounded-2xl bg-slate-900 p-4 text-white shadow-xs flex flex-col justify-between 2xl:p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-emerald-400 2xl:text-xs">
+              <div className="min-w-0 rounded-2xl bg-slate-900 p-4 text-white shadow-xs flex flex-col justify-between 2xl:p-5">
+                <div className="flex flex-nowrap items-center justify-between gap-2">
+                  <TruncateTooltip className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400 2xl:text-xs">
                     Neto mensual
-                  </span>
+                  </TruncateTooltip>
                   <Wallet className="h-4 w-4 text-emerald-400 shrink-0" />
                 </div>
                 <div className="mt-3">
@@ -123,14 +195,17 @@ export default function App() {
               </div>
 
               {/* KPI 2: Neto anual */}
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
+              <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
                 <div className="flex flex-nowrap items-center justify-between gap-1.5">
-                  <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
+                  <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
                     Neto anual
                   </span>
-                  <span className="shrink-0 whitespace-nowrap rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 2xl:px-2 2xl:text-[11px]">
+                  <TruncateTooltip
+                    align="right"
+                    className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 2xl:px-2 2xl:text-[11px]"
+                  >
                     {formatPct(keepPct, 1)} del bruto
-                  </span>
+                  </TruncateTooltip>
                 </div>
                 <div className="mt-3">
                   <div className="font-mono-num text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
@@ -143,11 +218,11 @@ export default function App() {
               </div>
 
               {/* KPI 3: IRPF + SS trabajador */}
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
+              <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
+                <div className="flex flex-nowrap items-center justify-between gap-2">
+                  <TruncateTooltip className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
                     IRPF ({result.region.shortName})
-                  </span>
+                  </TruncateTooltip>
                   <Landmark className="h-4 w-4 text-blue-600 shrink-0" />
                 </div>
                 <div className="mt-3">
@@ -162,11 +237,11 @@ export default function App() {
               </div>
 
               {/* KPI 4: Coste empresa */}
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
+              <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col justify-between 2xl:p-5">
+                <div className="flex flex-nowrap items-center justify-between gap-2">
+                  <TruncateTooltip className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 2xl:text-xs">
                     Coste empresa
-                  </span>
+                  </TruncateTooltip>
                   <Building2 className="h-4 w-4 text-amber-600 shrink-0" />
                 </div>
                 <div className="mt-3">
@@ -218,7 +293,11 @@ export default function App() {
             {/* ACTIVE TAB CONTENT */}
             <div
               ref={tabContentRef}
-              className="subtle-scrollbar min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1.5 lg:pb-1"
+              className={`min-w-0 ${
+                useSplitScroll
+                  ? 'subtle-scrollbar min-h-0 flex-1 overflow-y-auto pr-1.5 pb-1'
+                  : ''
+              }`}
             >
               {activeTab === 'resumen' && (
                 <OverviewStory
@@ -298,11 +377,17 @@ export default function App() {
         onChange={setInput}
       />
 
-      <footer className="mt-10 shrink-0 border-t border-slate-200 bg-white lg:mt-0">
+      <footer
+        className={`shrink-0 border-t border-slate-200 bg-white ${
+          useSplitScroll ? 'mt-0' : 'mt-10'
+        }`}
+      >
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-1.5 px-4 py-4 text-center text-xs text-slate-500 sm:flex-row sm:px-6 sm:text-left lg:px-8 lg:py-3">
           <span>
-            <strong className="font-semibold text-slate-700">TaxES 2027</strong> ·
-            Simulador salarial, IRPF estatal, autonómico, foral y Seguridad Social
+            <strong translate="no" className="notranslate font-semibold text-slate-700">
+              TaxES 2027
+            </strong>{' '}
+            · Simulador salarial, IRPF estatal, autonómico, foral y Seguridad Social
           </span>
           <span>LIRPF · RDL 46/2026 (MEI 1 %) · RDL 38/2026 (SMI 18.004 €)</span>
         </div>

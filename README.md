@@ -11,7 +11,7 @@ Calculadora salarial en React + TypeScript + Vite + Tailwind CSS lista para desp
 - **Seguridad Social 2027 (RDL 46/2026 y RD 1013/2026):** Base máxima **5.340,96 €/mes** (+4,7 % legal; proyecto de Orden 5.341,20 €), base mínima **1.500,33 €/mes**, **MEI 2027 = 1,00 %** (0,17 % trabajador / 0,83 % empresa) y **Cuota Adicional de Solidaridad** en 3 tramos (1,38 % / 1,50 % / 1,75 %).
 - **SMI 2027 exento de IRPF (RDL 38/2026):** Deducción estatal DA 61.ª / art. 85.3 RIRPF de **1.033,58 €** para el SMI de **18.004 €** (progresiva hasta 23.171,89 €, sin otras rentas no exentas > 6.500 €).
 - **Estadísticas salariales oficiales (INE / AEAT):** Datos oficiales de la **INE EAES 2024** (publicada mayo 2026: media 29.540,26 €, mediana 24.497,17 €, percentiles exactos P10–P90, 17 CCAA y medias por edad), última referencia **INE EPA 2025** (nov. 2026), **AEAT 2025** para Ceuta y Melilla e **INE ECV** (mediana neta equivalente 20.367 €).
-- **Funcionarios Públicos 2027 (RDL 37/2026):** Retribuciones por subgrupo (`A1`, `A2`, `B`, `C1`, `C2`, `E`), trienios, Complemento de Destino (niveles 1–30), Complemento Específico, **recorte real en las 2 pagas extraordinarias** y cotización exacta según régimen (RGSS + MUFACE, RGSS sin MUFACE, Clases Pasivas + MUFACE, Interinos).
+- **Retribución flexible, extras y coste total empresa:** Simulación exacta de tique comida, tarjeta transporte, cheque guardería, seguro médico, formación, acciones, bonus (y plurianual −30 %), dietas, kilometraje y desglose completo de cotizaciones patronales por sector AT/EP.
 - **12 y 14 pagas, cálculo inverso Neto → Bruto y comparador instantáneo de las 19 regiones.**
 
 ## Desarrollo y tests

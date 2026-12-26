@@ -26,6 +26,7 @@ import {
 } from '../fiscal/salaryStats2027';
 import type { PayrollInput, PayrollResult, RegionId } from '../fiscal/types';
 import { formatEURInt, formatPct } from '../utils/format';
+import { TruncateTooltip } from './TruncateTooltip';
 
 interface SalaryChartsPanelProps {
   input: PayrollInput;
@@ -761,9 +762,9 @@ export function SalaryChartsPanel({
 
           <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4">
             <div className="flex flex-nowrap items-center justify-between gap-2">
-              <span className="truncate text-xs font-bold text-emerald-950">
+              <TruncateTooltip className="text-xs font-bold text-emerald-950">
                 2. Nivel de vida (OCDE)
-              </span>
+              </TruncateTooltip>
               <span className="font-mono-num shrink-0 whitespace-nowrap rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 {oecdUnitsFormatted} u.c.
               </span>

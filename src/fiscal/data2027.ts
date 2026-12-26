@@ -1,10 +1,8 @@
 import type {
-  CivilServantSubgroup,
   EmployerSectorId,
   RegionalMinimums,
   RegionFiscalData,
   RegionId,
-  ResidencyIslandZone,
   TaxBracket,
 } from './types';
 
@@ -138,9 +136,6 @@ export const SEGURIDAD_SOCIAL_2027 = {
   trabajadorFP: 0.1,
   trabajadorMEI: 0.17, // MEI 2027 total = 1,00 % (0,83 % empresa / 0,17 % trabajador)
 
-  // Coeficiente reductor IT (funcionarios post-2011 en RGSS con MUFACE si aplica exclusión IT)
-  coeficienteReductorIT: 0.055,
-
   // Tipos empresa (Régimen General)
   empresaCC: 23.6,
   empresaDesempleoIndefinido: 5.5,
@@ -270,239 +265,12 @@ export const NAVARRA_2027 = {
 } as const;
 
 /**
- * FUNCIONARIOS PÚBLICOS 2027 — RDL 37/2026 (+4,5 % sobre 2026) y Haberes Reguladores 2027 (RDL 46/2026)
- */
-export interface SubgroupData2027 {
-  id: CivilServantSubgroup;
-  label: string;
-  description: string;
-  sueldoBaseMensual: number;
-  trienioMensual: number;
-  sueldoBaseExtra: number;
-  trienioExtra: number;
-  haberReguladorAnual: number;
-  nivelMin: number;
-  nivelMax: number;
-  nivelPorDefecto: number;
-  especificoTipicoMensual: number;
-}
-
-export const FUNCIONARIOS_SUBGRUPOS_2027: Record<CivilServantSubgroup, SubgroupData2027> = {
-  A1: {
-    id: 'A1',
-    label: 'Subgrupo A1',
-    description: 'Grado universitario / Técnico superior / Cuerpo Superior',
-    sueldoBaseMensual: 1449.67,
-    trienioMensual: 55.79,
-    sueldoBaseExtra: 894.57, // Reducción legal RDL 8/2010 (-38,29 %)
-    trienioExtra: 34.44,
-    haberReguladorAnual: 54541.46,
-    nivelMin: 20,
-    nivelMax: 30,
-    nivelPorDefecto: 26,
-    especificoTipicoMensual: 680,
-  },
-  A2: {
-    id: 'A2',
-    label: 'Subgrupo A2',
-    description: 'Grado / Diplomatura / Gestión de la Administración',
-    sueldoBaseMensual: 1253.5,
-    trienioMensual: 45.5,
-    sueldoBaseExtra: 914.2, // Reducción legal (-27,07 %)
-    trienioExtra: 33.17,
-    haberReguladorAnual: 42925.5,
-    nivelMin: 16,
-    nivelMax: 26,
-    nivelPorDefecto: 22,
-    especificoTipicoMensual: 480,
-  },
-  B: {
-    id: 'B',
-    label: 'Grupo B',
-    description: 'Técnico Superior de Formación Profesional',
-    sueldoBaseMensual: 1095.73,
-    trienioMensual: 39.92,
-    sueldoBaseExtra: 947.04, // Reducción legal (-13,57 %)
-    trienioExtra: 34.52,
-    haberReguladorAnual: 37588.23,
-    nivelMin: 14,
-    nivelMax: 24,
-    nivelPorDefecto: 18,
-    especificoTipicoMensual: 410,
-  },
-  C1: {
-    id: 'C1',
-    label: 'Subgrupo C1',
-    description: 'Bachiller o Técnico / Administrativo',
-    sueldoBaseMensual: 941.16,
-    trienioMensual: 34.44,
-    sueldoBaseExtra: 813.45, // Reducción legal (-13,57 %)
-    trienioExtra: 29.73,
-    haberReguladorAnual: 32967.51,
-    nivelMin: 11,
-    nivelMax: 22,
-    nivelPorDefecto: 16,
-    especificoTipicoMensual: 360,
-  },
-  C2: {
-    id: 'C2',
-    label: 'Subgrupo C2',
-    description: 'ESO / Auxiliar Administrativo',
-    sueldoBaseMensual: 783.31,
-    trienioMensual: 23.45,
-    sueldoBaseExtra: 776.17, // Ligera reducción (-0,91 %)
-    trienioExtra: 23.2,
-    haberReguladorAnual: 26082.77,
-    nivelMin: 9,
-    nivelMax: 18,
-    nivelPorDefecto: 14,
-    especificoTipicoMensual: 320,
-  },
-  E: {
-    id: 'E',
-    label: 'Agrup. Prof. (E)',
-    description: 'Agrupaciones Profesionales / Personal Subalterno',
-    sueldoBaseMensual: 716.94,
-    trienioMensual: 17.66,
-    sueldoBaseExtra: 716.94, // 100 % íntegro en paga extra
-    trienioExtra: 17.66,
-    haberReguladorAnual: 22237.65,
-    nivelMin: 7,
-    nivelMax: 14,
-    nivelPorDefecto: 12,
-    especificoTipicoMensual: 280,
-  },
-};
-
-export const FUNCIONARIOS_CUOTAS = {
-  mufaceTrabajadorRate: 0.0169, // 1,69 % sobre haber regulador anual (14 pagas, doble en jun y dic)
-  mufaceEstadoRate: 0.041, // 4,10 % aportación estatal
-  derechosPasivosRate: 0.0386, // 3,86 % sobre haber regulador anual (14 pagas, doble en jun y dic)
-} as const;
-
-/**
- * INDEMNIZACIÓN POR RESIDENCIA FUNCIONARIOS 2027 (12 mensualidades ordinarias · NO en pagas extra)
- * Actualización +4,5 % sobre cuantías 2026 (RDL 37/2026) + Equiparación Baleares (RDL 19/2026 / Orden PJC/683/2026)
- */
-export interface ResidencyAllowanceEntry {
-  baseMensual: number;
-  trienioMensual: number;
-}
-
-export const INDEMNIZACION_RESIDENCIA_2027: Record<
-  ResidencyIslandZone,
-  {
-    label: string;
-    legalNote: string;
-    bySubgroup: Record<CivilServantSubgroup, ResidencyAllowanceEntry>;
-  }
-> = {
-  ceuta_melilla: {
-    label: 'Ceuta y Melilla',
-    legalNote: '12 pagas ordinarias · Tabla AGE/Hacienda 2027 (+4,5 % RDL 37/2026) con complemento por trienio',
-    bySubgroup: {
-      A1: { baseMensual: 1152.18, trienioMensual: 69.73 },
-      A2: { baseMensual: 857.7, trienioMensual: 53.23 },
-      B: { baseMensual: 857.7, trienioMensual: 53.23 },
-      C1: { baseMensual: 699.36, trienioMensual: 42.7 },
-      C2: { baseMensual: 461.34, trienioMensual: 28.76 },
-      E: { baseMensual: 408.95, trienioMensual: 17.25 },
-    },
-  },
-  canarias_capitalinas: {
-    label: 'Canarias (Gran Canaria y Tenerife)',
-    legalNote: '12 pagas ordinarias · Tabla AGE 2027 (+4,5 % RDL 37/2026)',
-    bySubgroup: {
-      A1: { baseMensual: 203.59, trienioMensual: 0 },
-      A2: { baseMensual: 146.66, trienioMensual: 0 },
-      B: { baseMensual: 146.66, trienioMensual: 0 },
-      C1: { baseMensual: 118.19, trienioMensual: 0 },
-      C2: { baseMensual: 77.46, trienioMensual: 0 },
-      E: { baseMensual: 61.2, trienioMensual: 0 },
-    },
-  },
-  canarias_otras_islas: {
-    label: 'Canarias (La Palma, Lanzarote, Fuerteventura, La Gomera y El Hierro)',
-    legalNote: '12 pagas ordinarias · Islas no capitalinas 2027 (+4,5 % RDL 37/2026) con complemento por trienio',
-    bySubgroup: {
-      A1: { baseMensual: 678.33, trienioMensual: 47.03 },
-      A2: { baseMensual: 488.42, trienioMensual: 34.33 },
-      B: { baseMensual: 488.42, trienioMensual: 34.33 },
-      C1: { baseMensual: 393.47, trienioMensual: 27.73 },
-      C2: { baseMensual: 257.85, trienioMensual: 18.21 },
-      E: { baseMensual: 203.61, trienioMensual: 14.43 },
-    },
-  },
-  baleares_mallorca: {
-    label: 'Illes Balears (Mallorca)',
-    legalNote: '12 pagas ordinarias · Equiparación RDL 19/2026 + 4,5 % RDL 37/2026',
-    bySubgroup: {
-      A1: { baseMensual: 224.27, trienioMensual: 0 },
-      A2: { baseMensual: 183.3, trienioMensual: 0 },
-      B: { baseMensual: 183.3, trienioMensual: 0 },
-      C1: { baseMensual: 151.12, trienioMensual: 0 },
-      C2: { baseMensual: 124.58, trienioMensual: 0 },
-      E: { baseMensual: 110.05, trienioMensual: 0 },
-    },
-  },
-  baleares_otras_islas: {
-    label: 'Illes Balears (Menorca, Ibiza y Formentera)',
-    legalNote: '12 pagas ordinarias · Equiparación RDL 19/2026 + 4,5 % RDL 37/2026',
-    bySubgroup: {
-      A1: { baseMensual: 729.07, trienioMensual: 0 },
-      A2: { baseMensual: 524.96, trienioMensual: 0 },
-      B: { baseMensual: 524.96, trienioMensual: 0 },
-      C1: { baseMensual: 423.33, trienioMensual: 0 },
-      C2: { baseMensual: 311.32, trienioMensual: 0 },
-      E: { baseMensual: 274.96, trienioMensual: 0 },
-    },
-  },
-};
-
-/**
  * BONIFICACIÓN EMPRESARIAL SS EN CEUTA Y MELILLA 2027 (Art. 31 RDL 1/2023 modificado por RDL 22/2026, BOE 02/09/2026)
  * 75 % de bonificación en las cuotas empresariales de CC, Desempleo, FOGASA y FP en contratos indefinidos
  * (y sustitución por IT/nacimiento) en sectores cualificados (no aplica a MEI ni AT/EP).
  */
 export const CEUTA_MELILLA_EMPRESA_BONIFICACION_2027 = 0.75;
 export const CEUTA_MELILLA_PLUS_RESIDENCIA_PRIVADO_RATE = 0.25;
-
-/**
- * COMPLEMENTO DE DESTINO 2027 (Niveles 1 al 30, cuantía mensual en 14 pagas)
- * Actualización +4,5 % (RDL 37/2026)
- */
-export const COMPLEMENTO_DESTINO_2027: Record<number, number> = {
-  1: 119.98,
-  2: 133.59,
-  3: 147.23,
-  4: 160.83,
-  5: 174.47,
-  6: 188.08,
-  7: 201.72,
-  8: 215.35,
-  9: 266.65,
-  10: 293.76,
-  11: 320.93,
-  12: 348.04,
-  13: 375.2,
-  14: 398.74,
-  15: 428.02,
-  16: 457.43,
-  17: 486.71,
-  18: 516.08,
-  19: 565.39,
-  20: 574.76,
-  21: 622.46,
-  22: 666.43,
-  23: 714.12,
-  24: 761.85,
-  25: 809.53,
-  26: 912.68,
-  27: 1040.27,
-  28: 1088.07,
-  29: 1135.8,
-  30: 1266.3,
-};
 
 /**
  * TODAS LAS 19 COMUNIDADES Y CIUDADES AUTÓNOMAS DE ESPAÑA — IRPF 2027

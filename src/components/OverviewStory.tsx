@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   CreditCard,
+  Info,
   Sparkles,
   TrendingDown,
 } from 'lucide-react';
@@ -221,11 +222,7 @@ export function OverviewStory({
                 <td className="px-5 py-3.5 sm:px-6">
                   <div className="font-medium text-slate-800">Seguridad Social trabajador</div>
                   <div className="mt-0.5 text-xs text-slate-500">
-                    {ss.derechosPasivosAnual > 0
-                      ? 'Clases Pasivas (3,86 %) y MUFACE (1,69 %) sobre haber regulador'
-                      : ss.mufaceAnual > 0
-                        ? `RGSS (CC + MEI ${formatPct(ss.meiTrabajadorRate)}) y MUFACE (1,69 %)`
-                        : `CC, desempleo, FP y MEI 2027 (${formatPct(ss.meiTrabajadorRate)})`}
+                    {`CC, desempleo, FP y MEI 2027 (${formatPct(ss.meiTrabajadorRate)})`}
                     {ss.cappedAtMax && ' · Base topada + Solidaridad'}
                   </div>
                 </td>
@@ -343,9 +340,7 @@ export function OverviewStory({
               Desglose de tus 14 pagas
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              {result.ssPagaExtra > 0
-                ? 'Las 2 pagas extra (junio y diciembre) descuentan IRPF y la cuota de mutualismo/Clases Pasivas.'
-                : 'Las 2 pagas extra (junio y diciembre) son mayores porque la Seguridad Social se descuenta solo en los 12 meses ordinarios.'}
+              Las 2 pagas extra (junio y diciembre) salen más altas porque la Seguridad Social se cotiza prorrateada en los 12 meses ordinarios (0 € SS en la extra, solo IRPF).
             </p>
           </div>
 
@@ -366,10 +361,7 @@ export function OverviewStory({
                 {formatEUR(result.netoPagaExtra)}
               </div>
               <div className="mt-1 text-xs text-emerald-800/80">
-                IRPF −{formatEUR(result.irpfPagaExtra)} ·{' '}
-                {result.ssPagaExtra > 0
-                  ? `Cuotas −${formatEUR(result.ssPagaExtra)}`
-                  : '0 € Seguridad Social'}
+                IRPF −{formatEUR(result.irpfPagaExtra)} · 0 € Seguridad Social
               </div>
             </div>
 
@@ -384,6 +376,15 @@ export function OverviewStory({
                 Nómina ordinaria + paga extra
               </div>
             </div>
+          </div>
+
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-3 text-xs leading-relaxed text-slate-600">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <p>
+              <strong className="font-semibold text-slate-800">Nota sobre tu nómina real:</strong>{' '}
+              este cálculo asume 14 pagas brutas iguales (<span className="font-mono-num">bruto anual / 14</span>). Si tu convenio excluye pluses mensuales de las pagas extra (por ejemplo, la extra solo incluye salario base y antigüedad, sin plus de convenio, transporte o incentivos), el bruto de la extra será menor que el de un mes normal y su neto puede quedar igual o por debajo. En el caso de{' '}
+              <strong className="font-medium text-slate-700">funcionarios públicos</strong> (régimen no modelado específicamente en este simulador general), además del recorte en sueldo base y trienios en las extras, las cuotas de MUFACE o Clases Pasivas sí se descuentan en 14 pagas.
+            </p>
           </div>
         </section>
       )}
@@ -428,6 +429,17 @@ export function OverviewStory({
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-slate-900">{item.label}</span>
+                    {item.flexMode && (
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                          item.flexMode === 'company_extra'
+                            ? 'bg-indigo-50 text-indigo-900'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {item.flexMode === 'company_extra' ? 'Extra empresa' : 'De tu bruto'}
+                      </span>
+                    )}
                     {item.exemptIrpf > 0 && item.taxableIrpf === 0 && (
                       <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
                         Exento IRPF

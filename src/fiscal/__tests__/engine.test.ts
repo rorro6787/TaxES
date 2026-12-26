@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyProgressiveScale,
-  calculateCivilServantGross,
   calculateDeduccionSmi2027,
   calculatePayroll,
   calculatePayrollFromGross,
@@ -278,7 +277,7 @@ describe('Exactitud por Comunidad Autónoma, Ceuta, Melilla, Canarias y Regímen
   });
 });
 
-describe('12 pagas vs 14 pagas y Modo Funcionario Público 2027', () => {
+describe('12 pagas vs 14 pagas (Régimen General 2027)', () => {
   it('en 14 pagas el neto anual coincide con 12 pagas y la paga extra es MAYOR que la ordinaria al no descontar SS', () => {
     const res12 = calculatePayrollFromGross({
       ...createDefaultPayrollInput(),
@@ -295,61 +294,6 @@ describe('12 pagas vs 14 pagas y Modo Funcionario Público 2027', () => {
     expect(res14.ssPagaExtra).toBe(0);
     expect(res14.netoPagaExtra).toBeGreaterThan(res14.netoMesOrdinario);
     expect(12 * res14.netoMesOrdinario + 2 * res14.netoPagaExtra).toBeCloseTo(res14.netAnnual, 1);
-  });
-
-  it('Funcionario A1 refleja exactamente el recorte legal del sueldo base y trienios en las 2 pagas extra', () => {
-    const cs = calculateCivilServantGross({
-      subgroup: 'A1',
-      trienios: 3,
-      nivelDestino: 26,
-      complementoEspecificoMensual: 700,
-      especificoEnPagaExtra: true,
-      productividadMensual: 150,
-      autoIndemnizacionResidencia: false,
-      residencyIslandZone: 'capitalinas',
-      indemnizacionResidenciaMensual: 0,
-      regime: 'rgss_muface',
-      aplicarCoeficienteReductorIT: false,
-    });
-
-    // Ordinaria: 1449.67 + 3*55.79 (167.37) + 912.68 + 700 + 150 = 3379.72
-    expect(cs.brutoMesOrdinario).toBeCloseTo(3379.72, 2);
-    // Extra: 894.57 + 3*34.44 (103.32) + 912.68 + 700 = 2610.57 (sin productividad y con básica recortada)
-    expect(cs.brutoPagaExtra).toBeCloseTo(2610.57, 2);
-    expect(cs.recorteExtraSueldoBasePorPaga).toBeCloseTo(1449.67 - 894.57, 2);
-    expect(cs.brutoAnualTotal).toBeCloseTo(3379.72 * 12 + 2610.57 * 2, 2);
-  });
-
-  it('Funcionario en Clases Pasivas (< 2011) cotiza 3,86 % DP + 1,69 % MUFACE sobre haber regulador en 14 pagas y 0 € RGSS/MEI', () => {
-    const input = createDefaultPayrollInput();
-    input.mode = 'funcionario';
-    input.civilServant.subgroup = 'A1';
-    input.civilServant.regime = 'clases_pasivas_muface';
-
-    const res = calculatePayroll(input);
-
-    expect(res.socialSecurity.contingenciasComunes).toBe(0);
-    expect(res.socialSecurity.meiTrabajador).toBe(0);
-    expect(res.socialSecurity.solidaridadTotalTrabajador).toBe(0);
-    expect(res.socialSecurity.derechosPasivosAnual).toBeCloseTo(54541.46 * 0.0386, 2);
-    expect(res.socialSecurity.mufaceAnual).toBeCloseTo(54541.46 * 0.0169, 2);
-    expect(res.ssPagaExtra).toBeGreaterThan(0);
-    expect(res.ssPagaExtra).toBeCloseTo(res.ssMesOrdinario, 2);
-  });
-
-  it('Funcionario RGSS + MUFACE (≥ 2011) no cotiza desempleo ni FP, sí MEI 0,17 % y cuota MUFACE en 14 pagas', () => {
-    const input = createDefaultPayrollInput();
-    input.mode = 'funcionario';
-    input.civilServant.subgroup = 'C1';
-    input.civilServant.regime = 'rgss_muface';
-
-    const res = calculatePayroll(input);
-
-    expect(res.socialSecurity.desempleo).toBe(0);
-    expect(res.socialSecurity.formacionProfesional).toBe(0);
-    expect(res.socialSecurity.meiTrabajador).toBeGreaterThan(0);
-    expect(res.socialSecurity.mufaceAnual).toBeCloseTo(32967.51 * 0.0169, 2);
-    expect(res.ssPagaExtra).toBeCloseTo(res.socialSecurity.mufaceMensual14, 2);
   });
 });
 
@@ -530,6 +474,32 @@ describe('Retribución Flexible, Dietas, Kilometraje, Bonus, Regalos y Coste Emp
     expect(res.netAnnual).toBeCloseTo(base.netAnnual + 2000, 2);
   });
 
+  it('permite mezclar beneficios "de mi bruto" y "extra empresa" individualmente con cálculo exacto', () => {
+    const input = createDefaultPayrollInput();
+    input.grossAnnual = 40000;
+    input.regionId = 'madrid';
+    input.benefits.mealVoucherAnnual = 2000; // De mi bruto (exento IRPF, cotiza SS dentro de los 40.000)
+    input.benefits.healthInsuranceAnnual = 500; // Extra empresa (exento IRPF, suma +500 a base SS y +500 a coste empresa)
+    input.benefits.trainingAnnual = 1000; // Extra empresa (exento IRPF y exento SS, suma +1.000 a coste empresa)
+    input.benefits.flexModes = {
+      meal: 'salary_sacrifice',
+      health: 'company_extra',
+      training: 'company_extra',
+    };
+
+    const res = calculatePayrollFromGross(input);
+
+    // Base SS = 40.000 + 500 (seguro médico extra) = 40.500 € (formación no cotiza, comida ya está dentro de 40.000)
+    expect(res.benefits.ssComputableGrossAnnual).toBe(40500);
+    // Base IRPF = 40.000 - 2.000 (comida exenta) = 38.000 € (seguro 500 y formación 1.000 exentos)
+    expect(res.benefits.irpfTaxableGrossAnnual).toBe(38000);
+    // Extra empresa antes de SS = 500 + 1.000 = 1.500 € -> paquete total = 41.500 €
+    expect(res.benefits.totalCompanyExtraCostBeforeSS).toBe(1500);
+    expect(res.totalCompensationPackageAnnual).toBe(41500);
+    expect(res.benefits.items.find((i) => i.id === 'meal')?.flexMode).toBe('salary_sacrifice');
+    expect(res.benefits.items.find((i) => i.id === 'health')?.flexMode).toBe('company_extra');
+  });
+
   it('Kilometraje (0,26 €/km) y Dietas (26,67 € / 53,34 €) entran 100 % libres de IRPF y SS, y el exceso tributa y cotiza', () => {
     const input = createDefaultPayrollInput();
     input.grossAnnual = 35000;
@@ -595,56 +565,9 @@ describe('Retribución Flexible, Dietas, Kilometraje, Bonus, Regalos y Coste Emp
   });
 });
 
-describe('Indemnización por Residencia 2027 (Ceuta, Melilla, Canarias, Baleares) y Bonificación 75 %', () => {
-  it('Funcionario A1 con 3 trienios en Ceuta recibe automáticamente 1.152,18 € + 3×69,73 € = 1.361,37 €/mes en 12 pagas (NO en extras)', () => {
-    const input = createDefaultPayrollInput();
-    input.mode = 'funcionario';
-    input.regionId = 'ceuta';
-    input.applyCeutaMelilla60 = true;
-    input.civilServant.subgroup = 'A1';
-    input.civilServant.trienios = 3;
-    input.civilServant.autoIndemnizacionResidencia = true;
-
-    const res = calculatePayroll(input);
-    expect(res.civilServantBreakdown).not.toBeNull();
-    const cs = res.civilServantBreakdown!;
-
-    expect(cs.indemnizacionResidenciaBase).toBe(1152.18);
-    expect(cs.indemnizacionResidenciaTrienios).toBeCloseTo(3 * 69.73, 2);
-    expect(cs.indemnizacionResidencia).toBeCloseTo(1361.37, 2);
-
-    // Verificar que entra en las 12 nóminas ordinarias pero NO en las 2 pagas extra
-    const sinRes = calculateCivilServantGross(
-      { ...input.civilServant, autoIndemnizacionResidencia: false },
-      'ceuta'
-    );
-    expect(cs.brutoMesOrdinario - sinRes.brutoMesOrdinario).toBeCloseTo(1361.37, 2);
-    expect(cs.brutoPagaExtra).toBe(sinRes.brutoPagaExtra);
-    expect(cs.brutoAnualTotal - sinRes.brutoAnualTotal).toBeCloseTo(1361.37 * 12, 2);
-  });
-
-  it('Funcionario en Canarias (otras islas) y Baleares (Menorca/Ibiza) aplica la tabla oficial 2027', () => {
-    const inputCan = createDefaultPayrollInput();
-    inputCan.mode = 'funcionario';
-    inputCan.regionId = 'canarias';
-    inputCan.civilServant.subgroup = 'C1';
-    inputCan.civilServant.trienios = 2;
-    inputCan.civilServant.residencyIslandZone = 'otras_islas';
-    const resCan = calculatePayroll(inputCan);
-    expect(resCan.civilServantBreakdown!.indemnizacionResidencia).toBeCloseTo(393.47 + 2 * 27.73, 2);
-
-    const inputBal = createDefaultPayrollInput();
-    inputBal.mode = 'funcionario';
-    inputBal.regionId = 'baleares';
-    inputBal.civilServant.subgroup = 'A2';
-    inputBal.civilServant.residencyIslandZone = 'otras_islas';
-    const resBal = calculatePayroll(inputBal);
-    expect(resBal.civilServantBreakdown!.indemnizacionResidencia).toBe(524.96);
-  });
-
+describe('Plus de Residencia y Bonificación 75 % en Ceuta y Melilla 2027', () => {
   it('Sector privado en Ceuta/Melilla: Plus de Residencia (+25 %) y Bonificación empresarial 75 % (RDL 22/2026)', () => {
     const input = createDefaultPayrollInput();
-    input.mode = 'cuenta_ajena';
     input.regionId = 'ceuta';
     input.grossAnnual = 30000;
     input.applyCeutaMelilla60 = true;
