@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { REGION_ORDER, REGIONS_2027 } from '../fiscal/data2027';
 import {
+  AEAT_TERRITORY_SALARIES_2025,
   AGE_GROUP_STATS_2027,
   calculateOecdConsumptionUnits,
   calculateSalaryPercentile,
@@ -17,7 +18,9 @@ import {
   getKeyPercentiles,
   logNormalPdf,
   REGION_SALARY_BENCHMARKS_2027,
+  SPAIN_EPA_SALARY_2025,
   SPAIN_EQUIVALENT_NET_MEDIAN_2027,
+  SPAIN_POVERTY_THRESHOLD_1ADULT_ECV,
   SPAIN_SALARY_BENCHMARK_2027,
   type SalaryAgeGroupId,
 } from '../fiscal/salaryStats2027';
@@ -53,7 +56,10 @@ export function SalaryChartsPanel({
     [gross, benchmark]
   );
 
-  const keyPercentiles = useMemo(() => getKeyPercentiles(benchmark), [benchmark]);
+  const keyPercentiles = useMemo(
+    () => getKeyPercentiles(benchmark, scope === 'spain'),
+    [benchmark, scope]
+  );
 
   const topPct = Math.max(0.1, 100 - percentile);
   const diffVsMedian = gross - benchmark.median;
@@ -151,26 +157,37 @@ export function SalaryChartsPanel({
     };
   }, [benchmark, gross]);
 
-  // --- Bar Chart 1: Regions sorted by median ---
+  // --- Bar Chart 1: Official INE EAES 2024 CCAA sorted by median (plus selected region if Ceuta/Melilla) ---
   const sortedRegions = useMemo(() => {
-    const all = REGION_ORDER.map((id) => ({
-      id,
-      name: REGIONS_2027[id].shortName,
-      fullName: REGIONS_2027[id].name,
-      ...REGION_SALARY_BENCHMARKS_2027[id],
-    })).sort((a, b) => b.median - a.median);
+    const allOfficial = REGION_ORDER.filter(
+      (id) => !REGION_SALARY_BENCHMARKS_2027[id].isEstimated
+    )
+      .map((id) => ({
+        id,
+        name: REGIONS_2027[id].shortName,
+        fullName: REGIONS_2027[id].name,
+        ...REGION_SALARY_BENCHMARKS_2027[id],
+      }))
+      .sort((a, b) => b.median - a.median);
 
-    // Show top 4, bottom 2, and always include selected region + Spain
     const pickedIds = new Set<RegionId>([
-      all[0].id,
-      all[1].id,
-      all[2].id,
-      all[3].id,
+      allOfficial[0].id,
+      allOfficial[1].id,
+      allOfficial[2].id,
+      allOfficial[3].id,
       input.regionId,
-      all[all.length - 2].id,
-      all[all.length - 1].id,
+      allOfficial[allOfficial.length - 2].id,
+      allOfficial[allOfficial.length - 1].id,
     ]);
-    return all.filter((r) => pickedIds.has(r.id));
+
+    return REGION_ORDER.filter((id) => pickedIds.has(id))
+      .map((id) => ({
+        id,
+        name: REGIONS_2027[id].shortName,
+        fullName: REGIONS_2027[id].name,
+        ...REGION_SALARY_BENCHMARKS_2027[id],
+      }))
+      .sort((a, b) => b.median - a.median);
   }, [input.regionId]);
 
   const maxAgeChartVal = Math.max(
@@ -218,7 +235,16 @@ export function SalaryChartsPanel({
               </h2>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
-              Comparativa sobre salario bruto anual (proyección INE Estructura Salarial 2027).
+              Datos oficiales INE Estructura Salarial (EAES 2024, publicada mayo 2026) · Último
+              dato EPA 2025 (nov. 2026): media{' '}
+              <strong className="font-mono-num text-slate-700">
+                {formatEURInt(SPAIN_EPA_SALARY_2025.annualMeanEq12)}
+              </strong>{' '}
+              ({SPAIN_EPA_SALARY_2025.monthlyMean.toLocaleString('es-ES')} €/mes) y mediana{' '}
+              <strong className="font-mono-num text-slate-700">
+                {formatEURInt(SPAIN_EPA_SALARY_2025.annualMedianEq12)}
+              </strong>
+              .
             </p>
           </div>
 
@@ -310,7 +336,9 @@ export function SalaryChartsPanel({
 
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
             <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Mediana (P50)</span>
+              <span>
+                Mediana (P50){benchmark.isEstimated ? ' · est.' : ' · INE oficial'}
+              </span>
               <span className="h-2 w-2 rounded-full bg-indigo-500" />
             </div>
             <div className="font-mono-num mt-1 text-xl font-bold text-slate-900">
@@ -328,7 +356,12 @@ export function SalaryChartsPanel({
 
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
             <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Media salarial</span>
+              <span>
+                Media salarial
+                {scope === 'spain' || (scope === 'region' && !benchmark.isEstimated)
+                  ? ' · INE oficial'
+                  : ' · est.'}
+              </span>
               <span className="h-2 w-2 rounded-full bg-amber-500" />
             </div>
             <div className="font-mono-num mt-1 text-xl font-bold text-slate-900">
@@ -344,6 +377,21 @@ export function SalaryChartsPanel({
             </div>
           </div>
         </div>
+
+        {scope !== 'spain' && benchmark.aeatMean2025 !== undefined && (
+          <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[11px] text-slate-600">
+            <strong>Nota {region.name}:</strong> la EAES del INE no desagrega Ceuta y Melilla de
+            forma independiente. Referencia oficial AEAT 2025 (Mercado de Trabajo):{' '}
+            <strong className="font-mono-num text-slate-800">
+              {formatEURInt(benchmark.aeatMean2025)}
+            </strong>{' '}
+            frente a{' '}
+            <span className="font-mono-num">
+              {formatEURInt(AEAT_TERRITORY_SALARIES_2025.spainMean)}
+            </span>{' '}
+            de media nacional AEAT (escalado a base EAES para comparar).
+          </p>
+        )}
 
         {/* SVG DISTRIBUTION BELL CURVE */}
         <div className="mt-6 rounded-xl border border-slate-100 bg-slate-50/40 p-3 sm:p-4">
@@ -550,10 +598,11 @@ export function SalaryChartsPanel({
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Mediana y media por franja de edad (España)
+                Salario medio oficial por franja de edad (INE EAES 2024)
               </h3>
               <p className="text-xs text-slate-500">
-                Línea verde: tu salario bruto ({formatEURInt(gross)}).
+                Medias oficiales INE (Tabla 28201) y mediana estimada · Línea verde: tu bruto (
+                {formatEURInt(gross)}).
               </p>
             </div>
             <Users className="h-4 w-4 text-slate-400 shrink-0" />
@@ -623,10 +672,11 @@ export function SalaryChartsPanel({
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Mediana y media por Comunidad Autónoma
+                Mediana y media por Comunidad Autónoma (INE EAES 2024)
               </h3>
               <p className="text-xs text-slate-500">
-                España: {formatEURInt(SPAIN_SALARY_BENCHMARK_2027.median)} mediana · Haz clic para cambiar CCAA.
+                España oficial: {formatEURInt(SPAIN_SALARY_BENCHMARK_2027.median)} mediana ·{' '}
+                {formatEURInt(SPAIN_SALARY_BENCHMARK_2027.mean)} media. Haz clic para cambiar CCAA.
               </p>
             </div>
             <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
@@ -656,6 +706,11 @@ export function SalaryChartsPanel({
                       {isSelected && (
                         <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                           Tu CCAA
+                        </span>
+                      )}
+                      {item.isEstimated && (
+                        <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                          est. AEAT
                         </span>
                       )}
                     </span>
@@ -721,8 +776,11 @@ export function SalaryChartsPanel({
               <strong className="font-mono-num text-emerald-900">
                 {formatEURInt(equivalentNet)}/año
               </strong>{' '}
-              ({formatPct(eqRatioPct, 0)} de la mediana española de{' '}
-              {formatEURInt(SPAIN_EQUIVALENT_NET_MEDIAN_2027)}).
+              ({formatPct(eqRatioPct, 0)} de la mediana oficial INE ECV de{' '}
+              {formatEURInt(SPAIN_EQUIVALENT_NET_MEDIAN_2027)}; umbral de pobreza 1 adulto:{' '}
+              {formatEURInt(SPAIN_POVERTY_THRESHOLD_1ADULT_ECV)}).
+              {input.familySituation === 'casado_conyuge_con_rentas' &&
+                ' Calculado solo sobre tu salario individual.'}
             </p>
           </div>
 

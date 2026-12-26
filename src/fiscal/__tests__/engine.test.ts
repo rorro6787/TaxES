@@ -12,10 +12,20 @@ import {
 } from '../engine';
 import {
   ESCALA_ESTATAL_2027,
+  NAVARRA_2027,
+  PAIS_VASCO_2027,
   REGION_ORDER,
   REGIONS_2027,
   SEGURIDAD_SOCIAL_2027,
 } from '../data2027';
+import {
+  AGE_GROUP_STATS_2027,
+  calculateOecdConsumptionUnits,
+  getKeyPercentiles,
+  SPAIN_EQUIVALENT_NET_MEDIAN_2027,
+  SPAIN_OFFICIAL_PERCENTILES_EAES_2024,
+  SPAIN_SALARY_BENCHMARK_2027,
+} from '../salaryStats2027';
 
 describe('Verificación de integridad de tablas fiscales 2027 (las 19 regiones)', () => {
   it('incluye exactamente las 17 CCAA + Ceuta + Melilla (19 territorios)', () => {
@@ -227,10 +237,21 @@ describe('Exactitud por Comunidad Autónoma, Ceuta, Melilla, Canarias y Regímen
       (canariasStd.irpf.cuotaIntegraEstatal + canariasStd.irpf.cuotaIntegraAutonomica) * 0.6,
       2
     );
-    expect(canariasLaPalma.irpf.cuotaLiquidaTotal).toBeCloseTo(
-      canariasStd.irpf.cuotaLiquidaTotal * 0.4,
+    expect(canariasLaPalma.irpf.cuotaLiquidaEstatal).toBeCloseTo(
+      canariasStd.irpf.cuotaIntegraEstatal * 0.4,
       2
     );
+    expect(
+      Math.abs(
+        canariasLaPalma.irpf.cuotaLiquidaAutonomica -
+          canariasStd.irpf.cuotaIntegraAutonomica * 0.4
+      )
+    ).toBeLessThanOrEqual(0.01);
+    expect(
+      Math.abs(
+        canariasLaPalma.irpf.cuotaLiquidaTotal - canariasStd.irpf.cuotaLiquidaTotal * 0.4
+      )
+    ).toBeLessThanOrEqual(0.01);
   });
 
   it('País Vasco y Navarra operan en Régimen Foral (0 € cuota estatal, 100 % Hacienda Foral)', () => {
@@ -637,7 +658,7 @@ describe('Indemnización por Residencia 2027 (Ceuta, Melilla, Canarias, Baleares
     expect(res.grossAnnual).toBe(37500);
 
     // Bonificación 75 % sobre CC (23,6%) + Desempleo (5,5%) + FOGASA (0,2%) + FP (0,6%) = 29,9 %
-    // NO bonifica MEI (0,83 %) ni AT/EP (1,50 %)
+    // NO bonifica MEI (0,83 %) ni AT/EP (1,50 %); exige contrato indefinido (art. 31 RDL 1/2023 mod. RDL 22/2026)
     const bonifiable =
       res.socialSecurity.empresaCC +
       res.socialSecurity.empresaDesempleo +
@@ -651,5 +672,74 @@ describe('Indemnización por Residencia 2027 (Ceuta, Melilla, Canarias, Baleares
         res.socialSecurity.empresaATEP,
       2
     );
+
+    // Con contrato temporal NO aplica la bonificación del 75 %
+    const resTemp = calculatePayroll({ ...input, contractType: 'temporal' });
+    expect(resTemp.socialSecurity.empresaBonificacionCeutaMelilla).toBe(0);
+  });
+});
+
+describe('Auditoría 2027: Presupuestos autonómicos/forales dic. 2026 y estadísticas oficiales INE', () => {
+  it('aplica las rebajas 2027 aprobadas en dic. 2026 en Andalucía, Aragón, Galicia, Extremadura, CyL y deflactación Canarias', () => {
+    expect(REGIONS_2027.andalucia.scale.map((b) => b.rate)).toEqual([9.25, 11.75, 14.75, 18.25, 22.5]);
+    expect(REGIONS_2027.aragon.scale.slice(0, 4).map((b) => b.rate)).toEqual([9.25, 11.75, 14.75, 18.25]);
+    expect(REGIONS_2027.galicia.scale.map((b) => b.rate)).toEqual([8.75, 11.4, 14.65, 18.15, 22.5]);
+    expect(REGIONS_2027.extremadura.scale.slice(0, 2).map((b) => b.rate)).toEqual([7.5, 9.5]);
+    expect(REGIONS_2027.castilla_y_leon.scale[0].rate).toBe(8.75);
+    expect(REGIONS_2027.canarias.scale.map((b) => b.to)).toEqual([
+      14064, 19869, 36750, 58890, 95413, 126591, null,
+    ]);
+  });
+
+  it('País Vasco 2027 aplica deflactación +3 % (18.630 €, minoración 1.664 €, conjunta 5.043 €)', () => {
+    expect(REGIONS_2027.pais_vasco.scale[0].to).toBe(18630);
+    expect(REGIONS_2027.pais_vasco.scale[1].to).toBe(37260);
+    expect(PAIS_VASCO_2027.minoracionCuotaGeneral).toBe(1664);
+    expect(PAIS_VASCO_2027.reduccionConjuntaMatrimonio).toBe(5043);
+    expect(PAIS_VASCO_2027.deduccionDescendientes[0]).toBe(703);
+  });
+
+  it('Navarra 2027 aplica mínimos +5 % (1.138 € / 1.344 €), edad >=75 sustituye a >=65 y +50/+100 % discapacidad art. 62.5', () => {
+    expect(NAVARRA_2027.minimoPersonalBase).toBe(1138);
+    expect(NAVARRA_2027.complementoRentasBajas.importe1).toBe(1344);
+
+    const base = { ...createDefaultPayrollInput(), grossAnnual: 45000, regionId: 'navarra' as const };
+    const under65 = calculatePayrollFromGross({ ...base, ageBracket: 'under65' });
+    const age65 = calculatePayrollFromGross({ ...base, ageBracket: '65to74' });
+    const age75 = calculatePayrollFromGross({ ...base, ageBracket: '75plus' });
+
+    // art. 62.9.a: 65-74 añade 277 €, >=75 añade 614 € en lugar de 277 € (diferencia neta = 614 - 277 = 337 €)
+    expect(under65.irpf.cuotaLiquidaTotal - age65.irpf.cuotaLiquidaTotal).toBeCloseTo(277, 2);
+    expect(under65.irpf.cuotaLiquidaTotal - age75.irpf.cuotaLiquidaTotal).toBeCloseTo(614, 2);
+
+    // art. 62.5: trabajador activo con discapacidad >=65 % duplica deducción de trabajo (+400 € o +700 €)
+    const disc65 = calculatePayrollFromGross({ ...base, taxpayerDisability: '65plus_or_mobility' });
+    expect(disc65.irpf.cuotaLiquidaTotal).toBeLessThan(under65.irpf.cuotaLiquidaTotal - 2895);
+
+    // art. 75: tributación conjunta cónyuge sin rentas añade mínimo personal del cónyuge (1.138 €)
+    const conjunta = calculatePayrollFromGross({
+      ...base,
+      familySituation: 'casado_conyuge_sin_rentas',
+      tributacionConjunta: true,
+    });
+    expect(under65.irpf.cuotaLiquidaTotal - conjunta.irpf.cuotaLiquidaTotal).toBeCloseTo(1138, 2);
+  });
+
+  it('verifica estadísticas salariales oficiales INE EAES 2024 y mediana ECV', () => {
+    expect(SPAIN_SALARY_BENCHMARK_2027.mean).toBe(29540.26);
+    expect(SPAIN_SALARY_BENCHMARK_2027.median).toBe(24497.17);
+    expect(SPAIN_EQUIVALENT_NET_MEDIAN_2027).toBe(20367);
+    expect(AGE_GROUP_STATS_2027.find((a) => a.id === '18_24')?.mean).toBe(15135.59);
+    expect(AGE_GROUP_STATS_2027.find((a) => a.id === '45_54')?.mean).toBeGreaterThan(
+      AGE_GROUP_STATS_2027.find((a) => a.id === '55_plus')!.mean
+    );
+
+    const spainPct = getKeyPercentiles(SPAIN_SALARY_BENCHMARK_2027, true);
+    expect(spainPct.find((p) => p.pct === 10)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p10));
+    expect(spainPct.find((p) => p.pct === 25)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p25));
+    expect(spainPct.find((p) => p.pct === 75)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p75));
+    expect(spainPct.find((p) => p.pct === 90)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p90));
+
+    expect(calculateOecdConsumptionUnits('casado_conyuge_sin_rentas', 2, 1)).toBeCloseTo(2.6, 5);
   });
 });
