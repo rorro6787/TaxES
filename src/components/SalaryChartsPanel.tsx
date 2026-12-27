@@ -23,6 +23,7 @@ import {
   SPAIN_POVERTY_THRESHOLD_1ADULT_ECV,
   SPAIN_SALARY_BENCHMARK_2027,
   type SalaryAgeGroupId,
+  type SalaryComparisonScope,
 } from '../fiscal/salaryStats2027';
 import type { PayrollInput, PayrollResult, RegionId } from '../fiscal/types';
 import { formatEURInt, formatPct } from '../utils/format';
@@ -34,21 +35,31 @@ interface SalaryChartsPanelProps {
   onSelectRegion: (id: RegionId) => void;
 }
 
-type ComparisonScope = 'spain' | 'region' | 'region_age';
-
 export function SalaryChartsPanel({
   input,
   result,
   onSelectRegion,
 }: SalaryChartsPanelProps) {
-  const [scope, setScope] = useState<ComparisonScope>('region_age');
-  const [ageGroup, setAgeGroup] = useState<SalaryAgeGroupId>('25_34');
+  const [territory, setTerritory] = useState<'spain' | 'region'>('region');
+  const [ageGroup, setAgeGroup] = useState<SalaryAgeGroupId | 'all'>('25_34');
+  const [hoverSalary, setHoverSalary] = useState<number | null>(null);
+  const [hoveredAgeId, setHoveredAgeId] = useState<SalaryAgeGroupId | null>(null);
+  const [hoveredRegionId, setHoveredRegionId] = useState<RegionId | null>(null);
+
+  const scope: SalaryComparisonScope =
+    territory === 'spain'
+      ? ageGroup === 'all'
+        ? 'spain'
+        : 'spain_age'
+      : ageGroup === 'all'
+        ? 'region'
+        : 'region_age';
 
   const gross = result.totalCompensationPackageAnnual;
   const region = result.region;
 
   const benchmark = useMemo(
-    () => getCombinedBenchmark(scope, input.regionId, ageGroup),
+    () => getCombinedBenchmark(scope, input.regionId, ageGroup === 'all' ? '35_44' : ageGroup),
     [scope, input.regionId, ageGroup]
   );
 
@@ -67,14 +78,18 @@ export function SalaryChartsPanel({
   const diffVsMean = gross - benchmark.mean;
 
   const activeAgeObj =
-    AGE_GROUP_STATS_2027.find((a) => a.id === ageGroup) ?? AGE_GROUP_STATS_2027[1];
+    ageGroup === 'all'
+      ? null
+      : (AGE_GROUP_STATS_2027.find((a) => a.id === ageGroup) ?? AGE_GROUP_STATS_2027[1]);
 
   const scopeTitle =
     scope === 'spain'
       ? 'toda España'
-      : scope === 'region'
-        ? region.name
-        : `${region.shortName} (${activeAgeObj.shortLabel} años)`;
+      : scope === 'spain_age' && activeAgeObj
+        ? `España (${activeAgeObj.shortLabel} años)`
+        : scope === 'region'
+          ? region.name
+          : `${region.shortName} (${activeAgeObj?.shortLabel ?? '25–34'} años)`;
 
   // --- SVG Bell Curve Geometry ---
   const chartGeom = useMemo(() => {
@@ -144,8 +159,14 @@ export function SalaryChartsPanel({
     return {
       W,
       H,
+      padL,
+      padR,
       padT,
+      innerW,
       baseY,
+      minX,
+      maxX,
+      params,
       linePath,
       fullAreaPath,
       shadedPath,
@@ -155,8 +176,43 @@ export function SalaryChartsPanel({
       meanX: toSvgX(benchmark.mean),
       ticks,
       toSvgX,
+      toSvgY,
     };
   }, [benchmark, gross]);
+
+  const curveHover = useMemo(() => {
+    if (hoverSalary === null) return null;
+    const clamped = Math.max(chartGeom.minX, Math.min(chartGeom.maxX, hoverSalary));
+    const x = chartGeom.toSvgX(clamped);
+    const y = chartGeom.toSvgY(logNormalPdf(clamped, chartGeom.params));
+    const pct = calculateSalaryPercentile(clamped, benchmark);
+    const top = Math.max(0.1, 100 - pct);
+    const diffUser = clamped - gross;
+    const leftPct = (x / chartGeom.W) * 100;
+    const alignLeft = leftPct > 60;
+    return {
+      salary: clamped,
+      monthly12: clamped / 12,
+      x,
+      y,
+      pct,
+      top,
+      diffUser,
+      leftPct,
+      alignLeft,
+    };
+  }, [hoverSalary, chartGeom, benchmark, gross]);
+
+  const handleCurvePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const svgX = ((e.clientX - rect.left) / rect.width) * chartGeom.W;
+    const clampedX = Math.max(chartGeom.padL, Math.min(chartGeom.W - chartGeom.padR, svgX));
+    const ratio = (clampedX - chartGeom.padL) / chartGeom.innerW;
+    const rawSalary = chartGeom.minX + ratio * (chartGeom.maxX - chartGeom.minX);
+    const rounded = Math.round(rawSalary / 100) * 100;
+    setHoverSalary(rounded);
+  };
 
   // --- Bar Chart 1: Official INE EAES 2024 CCAA sorted by median (plus selected region if Ceuta/Melilla) ---
   const sortedRegions = useMemo(() => {
@@ -249,13 +305,13 @@ export function SalaryChartsPanel({
             </p>
           </div>
 
-          {/* Scope Toggle */}
+          {/* Territory Toggle (España / CCAA) */}
           <div className="no-scrollbar inline-flex max-w-full h-9 items-center overflow-x-auto rounded-xl bg-slate-100 p-1 text-xs">
             <button
               type="button"
-              onClick={() => setScope('spain')}
-              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1 font-semibold transition-all cursor-pointer ${
-                scope === 'spain'
+              onClick={() => setTerritory('spain')}
+              className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1 font-semibold transition-all cursor-pointer ${
+                territory === 'spain'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
@@ -264,45 +320,42 @@ export function SalaryChartsPanel({
             </button>
             <button
               type="button"
-              onClick={() => setScope('region')}
-              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1 font-semibold transition-all cursor-pointer ${
-                scope === 'region'
+              onClick={() => setTerritory('region')}
+              className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1 font-semibold transition-all cursor-pointer ${
+                territory === 'region'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {region.shortName}
             </button>
-            <button
-              type="button"
-              onClick={() => setScope('region_age')}
-              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1 font-semibold transition-all cursor-pointer ${
-                scope === 'region_age'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {region.shortName} + Edad
-            </button>
           </div>
         </div>
 
-        {/* Age Group Selector (visible when region_age is active, or always handy to explore) */}
+        {/* Age Filter Row */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold text-slate-500">Tu edad:</span>
+            <span className="mr-1 text-xs font-semibold text-slate-500">Edad:</span>
+            <button
+              type="button"
+              onClick={() => setAgeGroup('all')}
+              className={`h-7 rounded-lg px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                ageGroup === 'all'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+              }`}
+            >
+              Todas las edades
+            </button>
             {AGE_GROUP_STATS_2027.map((g) => {
               const active = ageGroup === g.id;
               return (
                 <button
                   key={g.id}
                   type="button"
-                  onClick={() => {
-                    setAgeGroup(g.id);
-                    if (scope !== 'region_age') setScope('region_age');
-                  }}
+                  onClick={() => setAgeGroup(g.id)}
                   className={`h-7 rounded-lg px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                    active && scope === 'region_age'
+                    active
                       ? 'bg-slate-900 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                   }`}
@@ -359,7 +412,9 @@ export function SalaryChartsPanel({
             <div className="flex items-center justify-between text-xs font-medium text-slate-500">
               <span>
                 Media salarial
-                {scope === 'spain' || (scope === 'region' && !benchmark.isEstimated)
+                {scope === 'spain' ||
+                scope === 'spain_age' ||
+                (scope === 'region' && !benchmark.isEstimated)
                   ? ' · INE oficial'
                   : ' · est.'}
               </span>
@@ -379,7 +434,7 @@ export function SalaryChartsPanel({
           </div>
         </div>
 
-        {scope !== 'spain' && benchmark.aeatMean2025 !== undefined && (
+        {(scope === 'region' || scope === 'region_age') && benchmark.aeatMean2025 !== undefined && (
           <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[11px] text-slate-600">
             <strong>Nota {region.name}:</strong> la EAES del INE no desagrega Ceuta y Melilla de
             forma independiente. Referencia oficial AEAT 2025 (Mercado de Trabajo):{' '}
@@ -399,6 +454,9 @@ export function SalaryChartsPanel({
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
             <span className="font-semibold text-slate-700">
               Curva de distribución salarial ({scopeTitle})
+              <span className="ml-1.5 font-normal text-slate-400">
+                · Pasa el cursor para explorar
+              </span>
             </span>
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1.5">
@@ -416,12 +474,15 @@ export function SalaryChartsPanel({
             </div>
           </div>
 
-          <svg
-            viewBox={`0 0 ${chartGeom.W} ${chartGeom.H}`}
-            className="h-auto w-full max-w-full overflow-hidden"
-            role="img"
-            aria-label={`Distribución salarial en ${scopeTitle}. Tu salario está en el percentil ${Math.round(percentile)}.`}
-          >
+          <div className="relative">
+            <svg
+              viewBox={`0 0 ${chartGeom.W} ${chartGeom.H}`}
+              className="h-auto w-full max-w-full cursor-crosshair select-none touch-none overflow-hidden"
+              role="img"
+              aria-label={`Distribución salarial en ${scopeTitle}. Tu salario está en el percentil ${Math.round(percentile)}.`}
+              onPointerMove={handleCurvePointerMove}
+              onPointerLeave={() => setHoverSalary(null)}
+            >
             <defs>
               <linearGradient id="userAreaGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#10b981" stopOpacity="0.32" />
@@ -536,6 +597,36 @@ export function SalaryChartsPanel({
               </text>
             </g>
 
+            {/* Interactive Hover Crosshair */}
+            {curveHover && (
+              <g className="pointer-events-none">
+                <line
+                  x1={curveHover.x}
+                  y1={chartGeom.padT - 4}
+                  x2={curveHover.x}
+                  y2={chartGeom.baseY}
+                  stroke="#0ea5e9"
+                  strokeWidth="1.75"
+                  strokeDasharray="3 3"
+                />
+                <circle
+                  cx={curveHover.x}
+                  cy={curveHover.y}
+                  r="9"
+                  fill="#0ea5e9"
+                  fillOpacity="0.18"
+                />
+                <circle
+                  cx={curveHover.x}
+                  cy={curveHover.y}
+                  r="4.5"
+                  fill="#0ea5e9"
+                  stroke="#ffffff"
+                  strokeWidth="2"
+                />
+              </g>
+            )}
+
             {/* X-axis ticks */}
             {chartGeom.ticks.map((val) => {
               const x = chartGeom.toSvgX(val);
@@ -561,6 +652,63 @@ export function SalaryChartsPanel({
               );
             })}
           </svg>
+
+            {/* Floating Hover Tooltip */}
+            {curveHover && (
+              <div
+                style={{
+                  left: `${curveHover.leftPct}%`,
+                  transform: curveHover.alignLeft
+                    ? 'translateX(calc(-100% - 12px))'
+                    : 'translateX(12px)',
+                }}
+                className="pointer-events-none absolute top-2 z-20 w-52 rounded-xl bg-slate-900 px-3 py-2.5 text-white shadow-lg ring-1 ring-white/10"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-num text-sm font-bold text-white">
+                    {formatEURInt(curveHover.salary)}
+                    <span className="text-[10px] font-normal text-slate-400">/año</span>
+                  </span>
+                  <span className="font-mono-num rounded-md bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                    P{Math.round(curveHover.pct)}
+                  </span>
+                </div>
+                <div className="font-mono-num mt-0.5 text-[10px] text-slate-400">
+                  {formatEURInt(curveHover.monthly12)}/mes (12 pagas)
+                </div>
+                <div className="mt-1.5 space-y-0.5 border-t border-white/10 pt-1.5 text-[11px]">
+                  <div className="flex items-center justify-between text-slate-200">
+                    <span>Supera al</span>
+                    <strong className="font-mono-num text-white">
+                      {formatPct(curveHover.pct, 1)}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-200">
+                    <span>Posición</span>
+                    <strong className="font-mono-num text-emerald-400">
+                      Top {formatPct(curveHover.top, curveHover.top < 10 ? 1 : 0)}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>vs tu bruto</span>
+                    <strong
+                      className={`font-mono-num ${
+                        Math.abs(curveHover.diffUser) < 50
+                          ? 'text-sky-300'
+                          : curveHover.diffUser > 0
+                            ? 'text-amber-300'
+                            : 'text-emerald-400'
+                      }`}
+                    >
+                      {Math.abs(curveHover.diffUser) < 50
+                        ? 'Tu salario'
+                        : `${curveHover.diffUser > 0 ? '+' : '−'}${formatEURInt(Math.abs(curveHover.diffUser))}`}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Key Percentiles Strip */}
@@ -609,60 +757,107 @@ export function SalaryChartsPanel({
             <Users className="h-4 w-4 text-slate-400 shrink-0" />
           </div>
 
-          <div className="relative space-y-3.5">
-            {AGE_GROUP_STATS_2027.map((item) => {
+          <div className="relative space-y-1.5">
+            {AGE_GROUP_STATS_2027.map((item, idx) => {
               const isSelected = item.id === ageGroup;
+              const isHovered = hoveredAgeId === item.id;
               const medianPct = Math.min(100, (item.median / maxAgeChartVal) * 100);
               const meanPct = Math.min(100, (item.mean / maxAgeChartVal) * 100);
               const userPct = Math.min(100, (gross / maxAgeChartVal) * 100);
+              const groupPct = calculateSalaryPercentile(gross, item);
+              const groupTop = Math.max(0.1, 100 - groupPct);
+              const diffMed = gross - item.median;
+              const diffMean = gross - item.mean;
 
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setAgeGroup(item.id);
-                    setScope('region_age');
-                  }}
-                  className="block w-full text-left group cursor-pointer"
-                >
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span
-                      className={`font-semibold ${
-                        isSelected ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+                <div key={item.id} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setAgeGroup(item.id)}
+                    onMouseEnter={() => setHoveredAgeId(item.id)}
+                    onMouseLeave={() => setHoveredAgeId((cur) => (cur === item.id ? null : cur))}
+                    onFocus={() => setHoveredAgeId(item.id)}
+                    onBlur={() => setHoveredAgeId((cur) => (cur === item.id ? null : cur))}
+                    className="block w-full rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-slate-50 group cursor-pointer"
+                  >
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span
+                        className={`font-semibold ${
+                          isSelected ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+                        }`}
+                      >
+                        {item.label}
+                        {isSelected && (
+                          <span className="ml-1.5 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            Tu grupo
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono-num text-[11px] text-slate-500">
+                        Mediana <strong className="text-slate-800">{formatEURInt(item.median)}</strong> · Media {formatEURInt(item.mean)}
+                      </span>
+                    </div>
+                    <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                      {/* Mean bar (lighter background extension) */}
+                      <div
+                        style={{ width: `${meanPct}%` }}
+                        className="absolute inset-y-0 left-0 rounded-full bg-amber-200/80"
+                      />
+                      {/* Median bar */}
+                      <div
+                        style={{ width: `${medianPct}%` }}
+                        className={`absolute inset-y-0 left-0 rounded-full transition-all ${
+                          isSelected ? 'bg-slate-900' : 'bg-indigo-500/80'
+                        }`}
+                      />
+                      {/* User vertical marker */}
+                      <div
+                        style={{ left: `${userPct}%` }}
+                        className="absolute inset-y-0 w-0.5 bg-emerald-600"
+                      />
+                    </div>
+                  </button>
+
+                  {isHovered && (
+                    <div
+                      className={`pointer-events-none absolute right-2 z-20 w-60 rounded-xl bg-slate-900 px-3 py-2.5 text-white shadow-lg ring-1 ring-white/10 ${
+                        idx === 0 ? 'top-full mt-1' : 'bottom-full mb-1'
                       }`}
                     >
-                      {item.label}
-                      {isSelected && (
-                        <span className="ml-1.5 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                          Tu grupo
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">{item.label}</span>
+                        <span className="font-mono-num rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                          P{Math.round(groupPct)} · Top {formatPct(groupTop, groupTop < 10 ? 1 : 0)}
                         </span>
-                      )}
-                    </span>
-                    <span className="font-mono-num text-[11px] text-slate-500">
-                      Mediana <strong className="text-slate-800">{formatEURInt(item.median)}</strong> · Media {formatEURInt(item.mean)}
-                    </span>
-                  </div>
-                  <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                    {/* Mean bar (lighter background extension) */}
-                    <div
-                      style={{ width: `${meanPct}%` }}
-                      className="absolute inset-y-0 left-0 rounded-full bg-amber-200/80"
-                    />
-                    {/* Median bar */}
-                    <div
-                      style={{ width: `${medianPct}%` }}
-                      className={`absolute inset-y-0 left-0 rounded-full transition-all ${
-                        isSelected ? 'bg-slate-900' : 'bg-indigo-500/80'
-                      }`}
-                    />
-                    {/* User vertical marker */}
-                    <div
-                      style={{ left: `${userPct}%` }}
-                      className="absolute inset-y-0 w-0.5 bg-emerald-600"
-                    />
-                  </div>
-                </button>
+                      </div>
+                      <div className="mt-1.5 space-y-1 border-t border-white/10 pt-1.5 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-300">Media (INE oficial)</span>
+                          <span className="font-mono-num font-semibold text-white">
+                            {formatEURInt(item.mean)}{' '}
+                            <span className={diffMean >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                              ({diffMean >= 0 ? '+' : '−'}
+                              {formatEURInt(Math.abs(diffMean))})
+                            </span>
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-300">Mediana (est.)</span>
+                          <span className="font-mono-num font-semibold text-white">
+                            {formatEURInt(item.median)}{' '}
+                            <span className={diffMed >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                              ({diffMed >= 0 ? '+' : '−'}
+                              {formatEURInt(Math.abs(diffMed))})
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                      <div className="mt-1.5 text-[10px] text-slate-400">
+                        Clic para comparar con esta franja
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -683,59 +878,115 @@ export function SalaryChartsPanel({
             <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
           </div>
 
-          <div className="space-y-3">
-            {sortedRegions.map((item) => {
+          <div className="relative space-y-1.5">
+            {sortedRegions.map((item, idx) => {
               const isSelected = item.id === input.regionId;
+              const isHovered = hoveredRegionId === item.id;
               const medianPct = Math.min(100, (item.median / maxRegionChartVal) * 100);
               const meanPct = Math.min(100, (item.mean / maxRegionChartVal) * 100);
               const userPct = Math.min(100, (gross / maxRegionChartVal) * 100);
+              const regionPct = calculateSalaryPercentile(gross, item);
+              const regionTop = Math.max(0.1, 100 - regionPct);
+              const diffMed = gross - item.median;
+              const diffMean = gross - item.mean;
 
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectRegion(item.id)}
-                  className="block w-full text-left group cursor-pointer"
-                >
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span
-                      className={`font-semibold ${
-                        isSelected ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+                <div key={item.id} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => onSelectRegion(item.id)}
+                    onMouseEnter={() => setHoveredRegionId(item.id)}
+                    onMouseLeave={() => setHoveredRegionId((cur) => (cur === item.id ? null : cur))}
+                    onFocus={() => setHoveredRegionId(item.id)}
+                    onBlur={() => setHoveredRegionId((cur) => (cur === item.id ? null : cur))}
+                    className="block w-full rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-slate-50 group cursor-pointer"
+                  >
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span
+                        className={`font-semibold ${
+                          isSelected ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+                        }`}
+                      >
+                        {item.name}
+                        {isSelected && (
+                          <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            Tu CCAA
+                          </span>
+                        )}
+                        {item.isEstimated && (
+                          <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                            est. AEAT
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono-num text-[11px] text-slate-500">
+                        Mediana <strong className="text-slate-800">{formatEURInt(item.median)}</strong> · Media {formatEURInt(item.mean)}
+                      </span>
+                    </div>
+                    <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        style={{ width: `${meanPct}%` }}
+                        className="absolute inset-y-0 left-0 rounded-full bg-amber-200/80"
+                      />
+                      <div
+                        style={{ width: `${medianPct}%` }}
+                        className={`absolute inset-y-0 left-0 rounded-full transition-all ${
+                          isSelected ? 'bg-emerald-600' : 'bg-slate-400'
+                        }`}
+                      />
+                      <div
+                        style={{ left: `${userPct}%` }}
+                        className="absolute inset-y-0 w-0.5 bg-slate-900"
+                      />
+                    </div>
+                  </button>
+
+                  {isHovered && (
+                    <div
+                      className={`pointer-events-none absolute right-2 z-20 w-64 rounded-xl bg-slate-900 px-3 py-2.5 text-white shadow-lg ring-1 ring-white/10 ${
+                        idx === 0 ? 'top-full mt-1' : 'bottom-full mb-1'
                       }`}
                     >
-                      {item.name}
-                      {isSelected && (
-                        <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                          Tu CCAA
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs font-bold text-white">
+                          {item.fullName}
                         </span>
-                      )}
-                      {item.isEstimated && (
-                        <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                          est. AEAT
+                        <span className="font-mono-num shrink-0 rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                          P{Math.round(regionPct)} · Top {formatPct(regionTop, regionTop < 10 ? 1 : 0)}
                         </span>
-                      )}
-                    </span>
-                    <span className="font-mono-num text-[11px] text-slate-500">
-                      Mediana <strong className="text-slate-800">{formatEURInt(item.median)}</strong> · Media {formatEURInt(item.mean)}
-                    </span>
-                  </div>
-                  <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      style={{ width: `${meanPct}%` }}
-                      className="absolute inset-y-0 left-0 rounded-full bg-amber-200/80"
-                    />
-                    <div
-                      style={{ width: `${medianPct}%` }}
-                      className={`absolute inset-y-0 left-0 rounded-full transition-all ${
-                        isSelected ? 'bg-emerald-600' : 'bg-slate-400'
-                      }`}
-                    />
-                    <div
-                      style={{ left: `${userPct}%` }}
-                      className="absolute inset-y-0 w-0.5 bg-slate-900"
-                    />
-                  </div>
-                </button>
+                      </div>
+                      <div className="mt-1.5 space-y-1 border-t border-white/10 pt-1.5 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-300">
+                            Mediana {item.isEstimated ? '(est.)' : '(INE)'}
+                          </span>
+                          <span className="font-mono-num font-semibold text-white">
+                            {formatEURInt(item.median)}{' '}
+                            <span className={diffMed >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                              ({diffMed >= 0 ? '+' : '−'}
+                              {formatEURInt(Math.abs(diffMed))})
+                            </span>
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-300">
+                            Media {item.isEstimated ? '(est.)' : '(INE)'}
+                          </span>
+                          <span className="font-mono-num font-semibold text-white">
+                            {formatEURInt(item.mean)}{' '}
+                            <span className={diffMean >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                              ({diffMean >= 0 ? '+' : '−'}
+                              {formatEURInt(Math.abs(diffMean))})
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                      <div className="mt-1.5 text-[10px] text-slate-400">
+                        Clic para seleccionar esta comunidad
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>

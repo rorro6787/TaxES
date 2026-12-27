@@ -2,6 +2,8 @@ import type { FamilySituation, RegionId } from './types';
 
 export type SalaryAgeGroupId = '18_24' | '25_34' | '35_44' | '45_54' | '55_plus';
 
+export type SalaryComparisonScope = 'spain' | 'spain_age' | 'region' | 'region_age';
+
 export interface SalaryBenchmark {
   mean: number;
   median: number;
@@ -176,10 +178,10 @@ export const REGION_SALARY_BENCHMARKS_2027: Record<RegionId, SalaryBenchmark> = 
 };
 
 /**
- * Combina la referencia autonómica con el factor relativo de la franja de edad.
+ * Combina la referencia nacional o autonómica con la franja de edad seleccionada.
  */
 export function getCombinedBenchmark(
-  scope: 'spain' | 'region' | 'region_age',
+  scope: SalaryComparisonScope,
   regionId: RegionId,
   ageGroupId: SalaryAgeGroupId
 ): SalaryBenchmark {
@@ -187,13 +189,21 @@ export function getCombinedBenchmark(
     return SPAIN_SALARY_BENCHMARK_2027;
   }
 
+  const ageStats =
+    AGE_GROUP_STATS_2027.find((a) => a.id === ageGroupId) ?? AGE_GROUP_STATS_2027[2];
+
+  if (scope === 'spain_age') {
+    return {
+      mean: ageStats.mean,
+      median: ageStats.median,
+      isEstimated: ageStats.isEstimated,
+    };
+  }
+
   const regionStats = REGION_SALARY_BENCHMARKS_2027[regionId];
   if (scope === 'region') {
     return regionStats;
   }
-
-  const ageStats =
-    AGE_GROUP_STATS_2027.find((a) => a.id === ageGroupId) ?? AGE_GROUP_STATS_2027[2];
 
   const medianFactor = ageStats.median / SPAIN_SALARY_BENCHMARK_2027.median;
   const meanFactor = ageStats.mean / SPAIN_SALARY_BENCHMARK_2027.mean;

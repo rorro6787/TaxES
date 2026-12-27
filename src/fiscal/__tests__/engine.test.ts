@@ -20,6 +20,7 @@ import {
 import {
   AGE_GROUP_STATS_2027,
   calculateOecdConsumptionUnits,
+  getCombinedBenchmark,
   getKeyPercentiles,
   SPAIN_EQUIVALENT_NET_MEDIAN_2027,
   SPAIN_OFFICIAL_PERCENTILES_EAES_2024,
@@ -664,5 +665,14 @@ describe('Auditoría 2027: Presupuestos autonómicos/forales dic. 2026 y estadí
     expect(spainPct.find((p) => p.pct === 90)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p90));
 
     expect(calculateOecdConsumptionUnits('casado_conyuge_sin_rentas', 2, 1)).toBeCloseTo(2.6, 5);
+
+    const spain25_34 = getCombinedBenchmark('spain_age', 'andalucia', '25_34');
+    const age25_34 = AGE_GROUP_STATS_2027.find((a) => a.id === '25_34')!;
+    expect(spain25_34.mean).toBe(age25_34.mean);
+    expect(spain25_34.median).toBe(age25_34.median);
+    expect(spain25_34.isEstimated).toBe(true);
+
+    const andalucia25_34 = getCombinedBenchmark('region_age', 'andalucia', '25_34');
+    expect(andalucia25_34.mean).toBeLessThan(spain25_34.mean);
   });
 });
