@@ -61,7 +61,11 @@ describe('Verificación de integridad de tablas fiscales 2027 (las 19 regiones)'
 
 describe('Seguridad Social 2027 (RDL 46/2026: MEI 1,00 %, Base Máx 5.340,96 €, Solidaridad)', () => {
   it('calcula correctamente contingencias comunes (4,70%), desempleo indefinido (1,55%), FP (0,10%) y MEI (0,17%) = 6,52%', () => {
-    const input = { ...createDefaultPayrollInput(), grossAnnual: 36000, contractType: 'indefinido' as const };
+    const input = {
+      ...createDefaultPayrollInput(),
+      grossAnnual: 36000,
+      contractType: 'indefinido' as const,
+    };
     const res = calculatePayrollFromGross(input);
 
     expect(res.socialSecurity.baseMensualAplicada).toBe(3000);
@@ -74,7 +78,11 @@ describe('Seguridad Social 2027 (RDL 46/2026: MEI 1,00 %, Base Máx 5.340,96 €
   });
 
   it('aplica desempleo temporal del 1,60 % (total 6,57 %)', () => {
-    const input = { ...createDefaultPayrollInput(), grossAnnual: 30000, contractType: 'temporal' as const };
+    const input = {
+      ...createDefaultPayrollInput(),
+      grossAnnual: 30000,
+      contractType: 'temporal' as const,
+    };
     const res = calculatePayrollFromGross(input);
 
     expect(res.socialSecurity.desempleoRate).toBe(1.6);
@@ -130,7 +138,11 @@ describe('SMI 2027 (18.004 €) y Deducción DA 61.ª LIRPF (RDL 38/2026)', () =
 
 describe('Exactitud por Comunidad Autónoma, Ceuta, Melilla, Canarias y Regímenes Forales 2027', () => {
   it('Madrid 2027 aplica la rebaja -0,50 % (8 %–20 %), tramos deflactados y mínimo autonómico 5.956,65 €', () => {
-    const input = { ...createDefaultPayrollInput(), grossAnnual: 50000, regionId: 'madrid' as const };
+    const input = {
+      ...createDefaultPayrollInput(),
+      grossAnnual: 50000,
+      regionId: 'madrid' as const,
+    };
     const res = calculatePayrollFromGross(input);
 
     // SS = 50.000 * 6,52 % = 3.260 €; RNT previo = 46.740 €; gastos 2.000 € -> BLG = 44.740 €
@@ -158,7 +170,11 @@ describe('Exactitud por Comunidad Autónoma, Ceuta, Melilla, Canarias y Regímen
   });
 
   it('Comunitat Valenciana 2027 aplica los 11 tramos de la Ley 5/2026 DT 3.ª (8,70 % – 29,25 %) y mínimo 6.105 €', () => {
-    const input = { ...createDefaultPayrollInput(), grossAnnual: 50000, regionId: 'valencia' as const };
+    const input = {
+      ...createDefaultPayrollInput(),
+      grossAnnual: 50000,
+      regionId: 'valencia' as const,
+    };
     const res = calculatePayrollFromGross(input);
 
     expect(res.irpf.minimoPersonalFamiliarAutonomico).toBe(6105);
@@ -243,14 +259,11 @@ describe('Exactitud por Comunidad Autónoma, Ceuta, Melilla, Canarias y Regímen
     );
     expect(
       Math.abs(
-        canariasLaPalma.irpf.cuotaLiquidaAutonomica -
-          canariasStd.irpf.cuotaIntegraAutonomica * 0.4
+        canariasLaPalma.irpf.cuotaLiquidaAutonomica - canariasStd.irpf.cuotaIntegraAutonomica * 0.4
       )
     ).toBeLessThanOrEqual(0.01);
     expect(
-      Math.abs(
-        canariasLaPalma.irpf.cuotaLiquidaTotal - canariasStd.irpf.cuotaLiquidaTotal * 0.4
-      )
+      Math.abs(canariasLaPalma.irpf.cuotaLiquidaTotal - canariasStd.irpf.cuotaLiquidaTotal * 0.4)
     ).toBeLessThanOrEqual(0.01);
   });
 
@@ -345,7 +358,10 @@ describe('Situaciones familiares, cálculo inverso Neto → Bruto y comparador 1
     for (let i = 1; i < comparison.length; i++) {
       expect(comparison[i - 1].netAnnual).toBeGreaterThanOrEqual(comparison[i].netAnnual);
     }
-    const top2 = comparison.slice(0, 2).map((c) => c.regionId).sort();
+    const top2 = comparison
+      .slice(0, 2)
+      .map((c) => c.regionId)
+      .sort();
     expect(top2).toEqual(['ceuta', 'melilla']);
   });
 
@@ -418,10 +434,14 @@ describe('Situaciones familiares, cálculo inverso Neto → Bruto y comparador 1
         applyCeutaMelilla60: regionId === 'ceuta' || regionId === 'melilla',
       });
       expect(res.netAnnual, regionId).toBeGreaterThan(0);
-      expect(res.netAnnual + res.socialSecurity.totalTrabajadorAnual + res.irpf.cuotaLiquidaTotal, regionId)
-        .toBeCloseTo(65000, 1);
-      expect(res.irpf.cuotaLiquidaEstatal + res.irpf.cuotaLiquidaAutonomica, regionId)
-        .toBeCloseTo(res.irpf.cuotaLiquidaTotal, 2);
+      expect(
+        res.netAnnual + res.socialSecurity.totalTrabajadorAnual + res.irpf.cuotaLiquidaTotal,
+        regionId
+      ).toBeCloseTo(65000, 1);
+      expect(res.irpf.cuotaLiquidaEstatal + res.irpf.cuotaLiquidaAutonomica, regionId).toBeCloseTo(
+        res.irpf.cuotaLiquidaTotal,
+        2
+      );
     }
   });
 });
@@ -446,7 +466,9 @@ describe('Retribución Flexible, Dietas, Kilometraje, Bonus, Regalos y Coste Emp
     const conFlex = calculatePayrollFromGross(conFlexInput);
 
     // La Seguridad Social NO baja (estos conceptos SÍ cotizan SS)
-    expect(conFlex.socialSecurity.totalTrabajadorAnual).toBe(sinFlex.socialSecurity.totalTrabajadorAnual);
+    expect(conFlex.socialSecurity.totalTrabajadorAnual).toBe(
+      sinFlex.socialSecurity.totalTrabajadorAnual
+    );
     // Exención IRPF = 2.200 + 1.200 + 2.400 + 500 = 6.300 €
     expect(conFlex.benefits.flexExemptIrpfAnnual).toBe(6300);
     expect(conFlex.benefits.flexTaxableIrpfAnnual).toBe(100);
@@ -455,7 +477,10 @@ describe('Retribución Flexible, Dietas, Kilometraje, Bonus, Regalos y Coste Emp
       sinFlex.irpf.cuotaLiquidaTotal - conFlex.irpf.cuotaLiquidaTotal,
       2
     );
-    expect(conFlex.netAnnual).toBeCloseTo(sinFlex.netAnnual + conFlex.benefits.flexIrpfSavingsAnnual, 2);
+    expect(conFlex.netAnnual).toBeCloseTo(
+      sinFlex.netAnnual + conFlex.benefits.flexIrpfSavingsAnnual,
+      2
+    );
     expect(conFlex.inKindAnnual).toBe(6400);
   });
 
@@ -505,7 +530,7 @@ describe('Retribución Flexible, Dietas, Kilometraje, Bonus, Regalos y Coste Emp
     const input = createDefaultPayrollInput();
     input.grossAnnual = 35000;
     input.benefits.mileageKmAnnual = 2000;
-    input.benefits.mileageRatePerKm = 0.30; // 0,26 exento (520 €) + 0,04 exceso (80 €)
+    input.benefits.mileageRatePerKm = 0.3; // 0,26 exento (520 €) + 0,04 exceso (80 €)
     input.benefits.perDiemDaysNoOvernight = 10;
     input.benefits.perDiemPaidNoOvernight = 26.67; // 266,70 € exento
 
@@ -534,9 +559,13 @@ describe('Retribución Flexible, Dietas, Kilometraje, Bonus, Regalos y Coste Emp
     const resMulti = calculatePayrollFromGross(inputMulti);
 
     expect(resMulti.benefits.bonusReduction30Art18).toBe(3000);
-    expect(resMulti.socialSecurity.totalTrabajadorAnual).toBe(resNormal.socialSecurity.totalTrabajadorAnual);
+    expect(resMulti.socialSecurity.totalTrabajadorAnual).toBe(
+      resNormal.socialSecurity.totalTrabajadorAnual
+    );
     expect(resMulti.irpf.cuotaLiquidaTotal).toBeLessThan(resNormal.irpf.cuotaLiquidaTotal);
-    expect(resMulti.benefits.bonusNetEstimated).toBeGreaterThan(resNormal.benefits.bonusNetEstimated);
+    expect(resMulti.benefits.bonusNetEstimated).toBeGreaterThan(
+      resNormal.benefits.bonusNetEstimated
+    );
   });
 
   it('Regalos de cumpleaños / cesta Navidad NO están exentos y el Coste Empresa incluye todas las cuotas patronales 2027', () => {
@@ -605,13 +634,23 @@ describe('Plus de Residencia y Bonificación 75 % en Ceuta y Melilla 2027', () =
 
 describe('Auditoría 2027: Presupuestos autonómicos/forales dic. 2026 y estadísticas oficiales INE', () => {
   it('aplica las rebajas 2027 aprobadas en dic. 2026 en Andalucía, Aragón, Galicia, Extremadura, CyL y deflactación Canarias', () => {
-    expect(REGIONS_2027.andalucia.scale.map((b) => b.rate)).toEqual([9.25, 11.75, 14.75, 18.25, 22.5]);
-    expect(REGIONS_2027.aragon.scale.slice(0, 4).map((b) => b.rate)).toEqual([9.25, 11.75, 14.75, 18.25]);
+    expect(REGIONS_2027.andalucia.scale.map((b) => b.rate)).toEqual([
+      9.25, 11.75, 14.75, 18.25, 22.5,
+    ]);
+    expect(REGIONS_2027.aragon.scale.slice(0, 4).map((b) => b.rate)).toEqual([
+      9.25, 11.75, 14.75, 18.25,
+    ]);
     expect(REGIONS_2027.galicia.scale.map((b) => b.rate)).toEqual([8.75, 11.4, 14.65, 18.15, 22.5]);
     expect(REGIONS_2027.extremadura.scale.slice(0, 2).map((b) => b.rate)).toEqual([7.5, 9.5]);
     expect(REGIONS_2027.castilla_y_leon.scale[0].rate).toBe(8.75);
     expect(REGIONS_2027.canarias.scale.map((b) => b.to)).toEqual([
-      14064, 19869, 36750, 58890, 95413, 126591, null,
+      14064,
+      19869,
+      36750,
+      58890,
+      95413,
+      126591,
+      null,
     ]);
   });
 
@@ -627,7 +666,11 @@ describe('Auditoría 2027: Presupuestos autonómicos/forales dic. 2026 y estadí
     expect(NAVARRA_2027.minimoPersonalBase).toBe(1138);
     expect(NAVARRA_2027.complementoRentasBajas.importe1).toBe(1344);
 
-    const base = { ...createDefaultPayrollInput(), grossAnnual: 45000, regionId: 'navarra' as const };
+    const base = {
+      ...createDefaultPayrollInput(),
+      grossAnnual: 45000,
+      regionId: 'navarra' as const,
+    };
     const under65 = calculatePayrollFromGross({ ...base, ageBracket: 'under65' });
     const age65 = calculatePayrollFromGross({ ...base, ageBracket: '65to74' });
     const age75 = calculatePayrollFromGross({ ...base, ageBracket: '75plus' });
@@ -659,10 +702,18 @@ describe('Auditoría 2027: Presupuestos autonómicos/forales dic. 2026 y estadí
     );
 
     const spainPct = getKeyPercentiles(SPAIN_SALARY_BENCHMARK_2027, true);
-    expect(spainPct.find((p) => p.pct === 10)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p10));
-    expect(spainPct.find((p) => p.pct === 25)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p25));
-    expect(spainPct.find((p) => p.pct === 75)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p75));
-    expect(spainPct.find((p) => p.pct === 90)?.value).toBe(Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p90));
+    expect(spainPct.find((p) => p.pct === 10)?.value).toBe(
+      Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p10)
+    );
+    expect(spainPct.find((p) => p.pct === 25)?.value).toBe(
+      Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p25)
+    );
+    expect(spainPct.find((p) => p.pct === 75)?.value).toBe(
+      Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p75)
+    );
+    expect(spainPct.find((p) => p.pct === 90)?.value).toBe(
+      Math.round(SPAIN_OFFICIAL_PERCENTILES_EAES_2024.p90)
+    );
 
     expect(calculateOecdConsumptionUnits('casado_conyuge_sin_rentas', 2, 1)).toBeCloseTo(2.6, 5);
 

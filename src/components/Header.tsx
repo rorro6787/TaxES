@@ -22,13 +22,7 @@ import {
   type PageLanguage,
   type TranslateStateStatus,
 } from '../utils/browserTranslate';
-import {
-  clampZoom,
-  ZOOM_DEFAULT,
-  ZOOM_MAX,
-  ZOOM_MIN,
-  ZOOM_STEP,
-} from '../utils/pageZoom';
+import { clampZoom, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../utils/pageZoom';
 
 interface HeaderProps {
   region: RegionFiscalData;
@@ -176,7 +170,10 @@ export function Header({
     }
 
     // Target === 'en'
-    if (lang === 'en' && (translateStatus === 'translated_api' || translateStatus === 'translated_browser')) {
+    if (
+      lang === 'en' &&
+      (translateStatus === 'translated_api' || translateStatus === 'translated_browser')
+    ) {
       return;
     }
 

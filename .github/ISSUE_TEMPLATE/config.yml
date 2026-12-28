@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentación de TaxES (ES / EN)
+    url: https://rorro6787.github.io/TaxES/docs/
+    about: Consulta la guía de uso y la normativa fiscal 2027 implementada.
+  - name: Releases y Changelog
+    url: https://github.com/rorro6787/TaxES/releases
+    about: Revisa los últimos cambios normativos y versiones publicadas.

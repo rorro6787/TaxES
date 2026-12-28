@@ -1,0 +1,39 @@
+name: Actualización normativa / ley fiscal
+description: Reportar un cambio aprobado en IRPF, mínimos autonómicos, Seguridad Social, SMI o estadísticas INE/AEAT.
+title: "[Normativa] "
+labels: ["fiscal-law"]
+body:
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Ámbito normativo
+      options:
+        - Escala estatal IRPF
+        - Escala o mínimos autonómicos (CCAA)
+        - Ceuta / Melilla o La Palma
+        - Régimen Foral (País Vasco / Navarra)
+        - Seguridad Social (bases, MEI, solidaridad, AT/EP)
+        - SMI / deducción exención SMI
+        - Retribución flexible, dietas o kilometraje
+        - Estadísticas salariales (INE / AEAT)
+    validations:
+      required: true
+  - type: input
+    id: territory
+    attributes:
+      label: Territorio afectado (si aplica)
+      placeholder: "Ej. Comunitat Valenciana, Madrid, Bizkaia, España..."
+  - type: input
+    id: source
+    attributes:
+      label: Fuente oficial (BOE, boletín autonómico, Norma Foral, INE/AEAT)
+      placeholder: "Enlace oficial y número de ley / RDL"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Detalle del cambio y valores exactos
+      placeholder: "Describe los tramos, tipos, mínimos o topes modificados y desde qué ejercicio aplican."
+    validations:
+      required: true

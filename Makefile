@@ -1,4 +1,4 @@
-.PHONY: help install dev build preview typecheck test ci clean version release-dry-run release-stamp branch docs-install docs-serve docs-build
+.PHONY: help install dev build preview lint format typecheck test ci clean version release-dry-run release-stamp branch docs-install docs-serve docs-build
 
 SHELL := /bin/bash
 export PATH := /opt/homebrew/bin:$(PATH)
@@ -22,13 +22,21 @@ build: ## Build static SPA into dist/
 preview: ## Preview production build locally
 	npm run preview
 
+lint: ## Run ESLint and Prettier checks
+	npm run lint
+	npm run format:check
+
+format: ## Format source files with ESLint and Prettier
+	npm run lint:fix
+	npm run format
+
 typecheck: ## Run TypeScript typecheck without emitting output
 	npm run typecheck
 
 test: ## Run unit tests (Vitest)
 	npm run test
 
-ci: typecheck test build ## Run CI quality gates (typecheck + unit tests + build)
+ci: lint typecheck test build ## Run CI quality gates (lint + typecheck + unit tests + build)
 
 clean: ## Clean build and docs artifacts
 	rm -rf dist site

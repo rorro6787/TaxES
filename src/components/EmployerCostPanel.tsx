@@ -51,9 +51,7 @@ export function EmployerCostPanel({
 
         {/* Sector Chips */}
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-          <span className="mr-1 text-xs font-semibold text-slate-600">
-            Sector (AT/EP):
-          </span>
+          <span className="mr-1 text-xs font-semibold text-slate-600">Sector (AT/EP):</span>
           {Object.values(EMPLOYER_ATEP_SECTORS).map((sec) => {
             const active = input.employerSector === sec.id;
             return (
@@ -83,9 +81,12 @@ export function EmployerCostPanel({
                 className="h-4 w-4 accent-emerald-700"
               />
               <span>
-                <strong>Bonificación empresarial 75 % en {result.region.name} (RDL 22/2026):</strong>{' '}
+                <strong>
+                  Bonificación empresarial 75 % en {result.region.name} (RDL 22/2026):
+                </strong>{' '}
                 bonifica el 75 % de CC, Desempleo, FOGASA y FP en{' '}
-                <strong>contratos indefinidos</strong> (y sustitución por IT) de sectores cualificados.
+                <strong>contratos indefinidos</strong> (y sustitución por IT) de sectores
+                cualificados.
               </span>
             </label>
             {input.applyCeutaMelillaEmployerBonus75 && input.contractType === 'temporal' && (
@@ -122,11 +123,17 @@ export function EmployerCostPanel({
             <div className="flex items-center justify-between py-3">
               <div>
                 <div className="font-medium text-slate-900">Contingencias Comunes</div>
-                <div className="text-xs text-slate-500">{formatPct(ss.empresaCCRate)} sobre base</div>
+                <div className="text-xs text-slate-500">
+                  {formatPct(ss.empresaCCRate)} sobre base
+                </div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.empresaCC)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.empresaCC / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.empresaCC)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.empresaCC / 12)}/mes
+                </div>
               </div>
             </div>
 
@@ -138,8 +145,12 @@ export function EmployerCostPanel({
                 </div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.empresaDesempleo)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.empresaDesempleo / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.empresaDesempleo)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.empresaDesempleo / 12)}/mes
+                </div>
               </div>
             </div>
 
@@ -151,8 +162,12 @@ export function EmployerCostPanel({
                 </div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.empresaATEP)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.empresaATEP / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.empresaATEP)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.empresaATEP / 12)}/mes
+                </div>
               </div>
             </div>
 
@@ -162,8 +177,12 @@ export function EmployerCostPanel({
                 <div className="text-xs text-slate-500">{formatPct(ss.empresaMEIRate)}</div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.empresaMEI)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.empresaMEI / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.empresaMEI)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.empresaMEI / 12)}/mes
+                </div>
               </div>
             </div>
 
@@ -188,11 +207,17 @@ export function EmployerCostPanel({
               <div className="flex items-center justify-between py-3 text-amber-900">
                 <div>
                   <div className="font-medium">Cuota Solidaridad 2027</div>
-                  <div className="text-xs text-amber-700">1,15 % / 1,25 % / 1,46 % sobre exceso</div>
+                  <div className="text-xs text-amber-700">
+                    1,15 % / 1,25 % / 1,46 % sobre exceso
+                  </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono-num font-semibold">{formatEUR(ss.empresaSolidaridad)}</div>
-                  <div className="font-mono-num text-[11px]">{formatEUR(ss.empresaSolidaridad / 12)}/mes</div>
+                  <div className="font-mono-num font-semibold">
+                    {formatEUR(ss.empresaSolidaridad)}
+                  </div>
+                  <div className="font-mono-num text-[11px]">
+                    {formatEUR(ss.empresaSolidaridad / 12)}/mes
+                  </div>
                 </div>
               </div>
             )}
@@ -204,8 +229,12 @@ export function EmployerCostPanel({
                   <div className="text-xs text-emerald-600">RDL 22/2026</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono-num font-semibold">−{formatEUR(ss.empresaBonificacionCeutaMelilla)}</div>
-                  <div className="font-mono-num text-[11px]">−{formatEUR(ss.empresaBonificacionCeutaMelilla / 12)}/mes</div>
+                  <div className="font-mono-num font-semibold">
+                    −{formatEUR(ss.empresaBonificacionCeutaMelilla)}
+                  </div>
+                  <div className="font-mono-num text-[11px]">
+                    −{formatEUR(ss.empresaBonificacionCeutaMelilla / 12)}/mes
+                  </div>
                 </div>
               </div>
             )}
@@ -248,7 +277,9 @@ export function EmployerCostPanel({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Tus cotizaciones</h3>
-                <p className="text-xs text-slate-500">Descontadas en nómina · 100 % deducibles IRPF</p>
+                <p className="text-xs text-slate-500">
+                  Descontadas en nómina · 100 % deducibles IRPF
+                </p>
               </div>
             </div>
             <span className="font-mono-num rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-800">
@@ -260,33 +291,51 @@ export function EmployerCostPanel({
             <div className="flex items-center justify-between py-3">
               <div>
                 <div className="font-medium text-slate-900">Contingencias Comunes</div>
-                <div className="text-xs text-slate-500">{formatPct(ss.contingenciasComunesRate)} sobre base</div>
+                <div className="text-xs text-slate-500">
+                  {formatPct(ss.contingenciasComunesRate)} sobre base
+                </div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.contingenciasComunes)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.contingenciasComunes / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.contingenciasComunes)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.contingenciasComunes / 12)}/mes
+                </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between py-3">
               <div>
                 <div className="font-medium text-slate-900">Desempleo</div>
-                <div className="text-xs text-slate-500">{formatPct(ss.desempleoRate)} sobre base</div>
+                <div className="text-xs text-slate-500">
+                  {formatPct(ss.desempleoRate)} sobre base
+                </div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.desempleo)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.desempleo / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.desempleo)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.desempleo / 12)}/mes
+                </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between py-3">
               <div>
                 <div className="font-medium text-slate-900">Formación Profesional</div>
-                <div className="text-xs text-slate-500">{formatPct(ss.formacionProfesionalRate)} sobre base</div>
+                <div className="text-xs text-slate-500">
+                  {formatPct(ss.formacionProfesionalRate)} sobre base
+                </div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.formacionProfesional)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.formacionProfesional / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.formacionProfesional)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.formacionProfesional / 12)}/mes
+                </div>
               </div>
             </div>
 
@@ -296,8 +345,12 @@ export function EmployerCostPanel({
                 <div className="text-xs text-slate-500">0,17 % sobre base</div>
               </div>
               <div className="text-right">
-                <div className="font-mono-num font-semibold text-slate-900">{formatEUR(ss.meiTrabajador)}</div>
-                <div className="font-mono-num text-[11px] text-slate-400">{formatEUR(ss.meiTrabajador / 12)}/mes</div>
+                <div className="font-mono-num font-semibold text-slate-900">
+                  {formatEUR(ss.meiTrabajador)}
+                </div>
+                <div className="font-mono-num text-[11px] text-slate-400">
+                  {formatEUR(ss.meiTrabajador / 12)}/mes
+                </div>
               </div>
             </div>
 
@@ -310,8 +363,12 @@ export function EmployerCostPanel({
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-mono-num font-semibold">{formatEUR(ss.solidaridadTotalTrabajador)}</div>
-                  <div className="font-mono-num text-[11px]">{formatEUR(ss.solidaridadTotalTrabajador / 12)}/mes</div>
+                  <div className="font-mono-num font-semibold">
+                    {formatEUR(ss.solidaridadTotalTrabajador)}
+                  </div>
+                  <div className="font-mono-num text-[11px]">
+                    {formatEUR(ss.solidaridadTotalTrabajador / 12)}/mes
+                  </div>
                 </div>
               </div>
             )}

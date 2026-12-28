@@ -32,22 +32,14 @@ export type AgeBracket = 'under65' | '65to74' | '75plus';
 export type DisabilityGrade = 'none' | '33to64' | '65plus_or_mobility';
 
 export type FamilySituation =
-  | 'soltero_sin_hijos'
-  | 'monoparental'
-  | 'casado_conyuge_sin_rentas'
-  | 'casado_conyuge_con_rentas';
+  'soltero_sin_hijos' | 'monoparental' | 'casado_conyuge_sin_rentas' | 'casado_conyuge_con_rentas';
 
 export type FlexCompensationMode = 'salary_sacrifice' | 'company_extra';
 
-export type FlexBenefitId =
-  | 'meal'
-  | 'transport'
-  | 'childcare'
-  | 'health'
-  | 'training'
-  | 'shares';
+export type FlexBenefitId = 'meal' | 'transport' | 'childcare' | 'health' | 'training' | 'shares';
 
-export type EmployerSectorId = 'oficinas' | 'comercio_hosteleria' | 'industria_logistica' | 'construccion_transporte';
+export type EmployerSectorId =
+  'oficinas' | 'comercio_hosteleria' | 'industria_logistica' | 'construccion_transporte';
 
 export interface TaxBracket {
   from: number;

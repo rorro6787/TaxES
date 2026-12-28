@@ -10,6 +10,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y e
 
 ## [Unreleased]
 
+### Added
+
+- Añadida licencia **GNU General Public License v3.0 o posterior (`GPL-3.0-or-later`)** (`LICENSE`, `package.json`), badge de licencia en `README.md`, enlace a la licencia en el pie de página de la aplicación (`src/App.tsx`) y en la documentación MkDocs (`mkdocs.yml`, `docs/index.md` y `docs/index.en.md`).
+- Añadidos **ESLint 9 y Prettier** (`eslint.config.js`, `.prettierrc`, `make lint`, `make format`) integrados en `make ci` y `.github/workflows/test.yml`.
+- Añadidas plantillas de **Issues** (actualización normativa/ley fiscal y reporte de errores) y **Pull Request** en `.github/ISSUE_TEMPLATE/` y `.github/pull_request_template.md`.
+
+### Changed
+
+- Optimizado `.github/workflows/deploy.yml` para ejecutarse una sola vez por release (tras `Release Stamp` o manualmente vía `workflow_dispatch`), eliminando el despliegue redundante previo al estampado de versión.
+
 ## [Released]
 
 ## [1.2.0] — 2026-12-28 (@rorro6787)

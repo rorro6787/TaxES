@@ -120,7 +120,13 @@ export function createDefaultPayrollInput(): PayrollInput {
 export function evaluateBenefitsAndExtras(
   baseGrossAnnual: number,
   b: BenefitsAndExtrasInput
-): Omit<BenefitsBreakdown, 'flexIrpfSavingsAnnual' | 'flexIrpfSavingsMonthly' | 'bonusNetEstimated' | 'giftsIngresoACuentaEmpresa'> {
+): Omit<
+  BenefitsBreakdown,
+  | 'flexIrpfSavingsAnnual'
+  | 'flexIrpfSavingsMonthly'
+  | 'bonusNetEstimated'
+  | 'giftsIngresoACuentaEmpresa'
+> {
   const lim = BENEFITS_LIMITS_2027;
   const items: BenefitItemSummary[] = [];
 
@@ -184,7 +190,10 @@ export function evaluateBenefitsAndExtras(
 
   const health = Math.max(0, b.healthInsuranceAnnual);
   const totalInsured = Math.max(1, Math.floor(b.healthInsuranceInsuredCount || 1));
-  const disabledInsured = Math.min(totalInsured, Math.max(0, Math.floor(b.healthInsuranceDisabledCount || 0)));
+  const disabledInsured = Math.min(
+    totalInsured,
+    Math.max(0, Math.floor(b.healthInsuranceDisabledCount || 0))
+  );
   const normalInsured = totalInsured - disabledInsured;
   const healthLimit =
     normalInsured * lim.healthInsuranceMaxPerPerson +
@@ -247,26 +256,18 @@ export function evaluateBenefitsAndExtras(
   const totalFlexAnnual = round2(meal + transport + childcare + health + training + shares);
 
   const sacrificeArt423Total = round2(
-    art423Items
-      .filter((x) => x.mode === 'salary_sacrifice')
-      .reduce((acc, x) => acc + x.total, 0)
+    art423Items.filter((x) => x.mode === 'salary_sacrifice').reduce((acc, x) => acc + x.total, 0)
   );
   const sacrificeArt423ExemptRaw = round2(
-    art423Items
-      .filter((x) => x.mode === 'salary_sacrifice')
-      .reduce((acc, x) => acc + x.exempt, 0)
+    art423Items.filter((x) => x.mode === 'salary_sacrifice').reduce((acc, x) => acc + x.exempt, 0)
   );
   const sacrificeTraining = trainingMode === 'salary_sacrifice' ? round2(training) : 0;
 
   const extraArt423Total = round2(
-    art423Items
-      .filter((x) => x.mode === 'company_extra')
-      .reduce((acc, x) => acc + x.total, 0)
+    art423Items.filter((x) => x.mode === 'company_extra').reduce((acc, x) => acc + x.total, 0)
   );
   const extraArt423Exempt = round2(
-    art423Items
-      .filter((x) => x.mode === 'company_extra')
-      .reduce((acc, x) => acc + x.exempt, 0)
+    art423Items.filter((x) => x.mode === 'company_extra').reduce((acc, x) => acc + x.exempt, 0)
   );
   const extraTraining = trainingMode === 'company_extra' ? round2(training) : 0;
   const extraFlexTotal = round2(extraArt423Total + extraTraining);
@@ -284,8 +285,7 @@ export function evaluateBenefitsAndExtras(
     )
   );
 
-  const flexExceeds30PctOrSmiCap =
-    sacrificeArt423Total > maxAllowedSacrificeAnnual + 0.01;
+  const flexExceeds30PctOrSmiCap = sacrificeArt423Total > maxAllowedSacrificeAnnual + 0.01;
 
   // En sustitución salarial, la exención efectiva en especie (art. 42.3) no puede superar el tope del 30 % / SMI
   const effectiveSacrificeArt423Exempt = Math.min(
@@ -531,10 +531,7 @@ export function calculateSocialSecurity(
   const cappedAtMax = monthlyGrossProrated > ss.baseMaximaMensual;
 
   const baseMensualAplicada = round2(
-    Math.min(
-      ss.baseMaximaMensual,
-      flooredAtMin ? ss.baseMinimaMensual : monthlyGrossProrated
-    )
+    Math.min(ss.baseMaximaMensual, flooredAtMin ? ss.baseMinimaMensual : monthlyGrossProrated)
   );
   const baseAnualAplicada = round2(baseMensualAplicada * 12);
   const excessMonthlyOverMax = Math.max(0, monthlyGrossProrated - ss.baseMaximaMensual);
@@ -804,8 +801,7 @@ export function buildCombinedBracketsView(
     const regionalTax = taxable * (regionalRate / 100);
     const totalTax = (stateTax + regionalTax) * factor;
 
-    const isMarginal =
-      safeBase > 0 && safeBase > from && (to === null || safeBase <= to);
+    const isMarginal = safeBase > 0 && safeBase > from && (to === null || safeBase <= to);
 
     rows.push({
       from,
@@ -826,10 +822,7 @@ export function buildCombinedBracketsView(
   return rows;
 }
 
-export function calculatePersonalFamilyMinimum(
-  input: PayrollInput,
-  m: RegionalMinimums
-): number {
+export function calculatePersonalFamilyMinimum(input: PayrollInput, m: RegionalMinimums): number {
   let total = 0;
 
   if (input.ageBracket === 'under65') {
@@ -843,9 +836,7 @@ export function calculatePersonalFamilyMinimum(
   const numChildren = Math.max(0, Math.floor(input.numChildren));
   const under3 = Math.min(numChildren, Math.max(0, Math.floor(input.childrenUnder3)));
   const childMultiplier =
-    input.familySituation === 'monoparental' ||
-    input.tributacionConjunta ||
-    input.childrenExclusive
+    input.familySituation === 'monoparental' || input.tributacionConjunta || input.childrenExclusive
       ? 1.0
       : 0.5;
 
@@ -918,8 +909,7 @@ export function calculateDeduccionSmi2027(grossAnnual: number): number {
 }
 
 function getUmbralArt81(input: PayrollInput): number {
-  const childBucket: 0 | 1 | 2 =
-    input.numChildren >= 2 ? 2 : input.numChildren === 1 ? 1 : 0;
+  const childBucket: 0 | 1 | 2 = input.numChildren >= 2 ? 2 : input.numChildren === 1 ? 1 : 0;
 
   if (input.familySituation === 'monoparental' && input.numChildren >= 1) {
     return LIMITES_RETENCION_ART81.situacion1[childBucket];
@@ -1069,7 +1059,7 @@ function calculateIrpfCommon(
 
   if (!exentoRetencionArt81 && grossAnnual > 0) {
     const baseRet = Math.max(0, rendimientoNetoReducido - reduccionPensionCompensatoria);
-    let cuotaRet = 0;
+    let cuotaRet: number;
 
     if (hasChildAlimony) {
       const alimonyPart = Math.min(input.childAlimonyAnnual, baseRet);
@@ -1220,9 +1210,7 @@ function calculateIrpfPaisVasco(
   const numChildren = Math.max(0, Math.floor(input.numChildren));
   const under3 = Math.min(numChildren, Math.max(0, Math.floor(input.childrenUnder3)));
   const childMult =
-    input.familySituation === 'monoparental' ||
-    input.tributacionConjunta ||
-    input.childrenExclusive
+    input.familySituation === 'monoparental' || input.tributacionConjunta || input.childrenExclusive
       ? 1.0
       : 0.5;
 
@@ -1378,9 +1366,7 @@ function calculateIrpfNavarra(
   const numChildren = Math.max(0, Math.floor(input.numChildren));
   const under3 = Math.min(numChildren, Math.max(0, Math.floor(input.childrenUnder3)));
   const childMult =
-    input.familySituation === 'monoparental' ||
-    input.tributacionConjunta ||
-    input.childrenExclusive
+    input.familySituation === 'monoparental' || input.tributacionConjunta || input.childrenExclusive
       ? 1.0
       : 0.5;
 
@@ -1395,8 +1381,7 @@ function calculateIrpfNavarra(
     Math.max(0, numChildren - cDisc33),
     Math.max(0, Math.floor(input.childrenDisability65))
   );
-  dedHijos +=
-    cDisc33 * nv.descendienteDiscapacidad33 + cDisc65 * nv.descendienteDiscapacidad65;
+  dedHijos += cDisc33 * nv.descendienteDiscapacidad33 + cDisc65 * nv.descendienteDiscapacidad65;
 
   // Art. 62.9 TRLFIRPF Navarra: ascendiente >=75 años aplica 614 € en lugar de 277 € (no se acumulan)
   const dedAsc =
@@ -1549,14 +1534,14 @@ export function calculatePayrollFromGross(
     const irpfWithoutFlex = calculateIrpfByRegime(
       input,
       round2(
-        benRaw.irpfTaxableGrossAnnual +
-          benRaw.flexExemptIrpfAnnual +
-          giftsIngresoACuentaEmpresa
+        benRaw.irpfTaxableGrossAnnual + benRaw.flexExemptIrpfAnnual + giftsIngresoACuentaEmpresa
       ),
       socialSecurity.totalTrabajadorAnual,
       region
     );
-    flexIrpfSavingsAnnual = round2(Math.max(0, irpfWithoutFlex.cuotaLiquidaTotal - irpf.cuotaLiquidaTotal));
+    flexIrpfSavingsAnnual = round2(
+      Math.max(0, irpfWithoutFlex.cuotaLiquidaTotal - irpf.cuotaLiquidaTotal)
+    );
   }
 
   // 4. Calcular neto real estimado del bonus (diferencia de neto con vs sin bonus)
@@ -1578,9 +1563,14 @@ export function calculatePayrollFromGross(
       ssNoBonus.totalTrabajadorAnual,
       region
     );
-    const extraSSFromBonus = Math.max(0, socialSecurity.totalTrabajadorAnual - ssNoBonus.totalTrabajadorAnual);
+    const extraSSFromBonus = Math.max(
+      0,
+      socialSecurity.totalTrabajadorAnual - ssNoBonus.totalTrabajadorAnual
+    );
     const extraIrpfFromBonus = Math.max(0, irpf.cuotaLiquidaTotal - irpfNoBonus.cuotaLiquidaTotal);
-    bonusNetEstimated = round2(Math.max(0, benRaw.bonusAnnual - extraSSFromBonus - extraIrpfFromBonus));
+    bonusNetEstimated = round2(
+      Math.max(0, benRaw.bonusAnnual - extraSSFromBonus - extraIrpfFromBonus)
+    );
   }
 
   const benefits: BenefitsBreakdown = {
@@ -1620,14 +1610,14 @@ export function calculatePayrollFromGross(
       ? Math.max(0, workerIrpfOutOfPocket - Math.max(0, benefits.bonusAnnual - bonusNetEstimated))
       : workerIrpfOutOfPocket;
 
-  let brutoMesOrdinario = 0;
-  let brutoPagaExtra = 0;
-  let irpfMesOrdinario = 0;
-  let irpfPagaExtra = 0;
-  let ssMesOrdinario = socialSecurity.totalTrabajadorMesOrdinario;
-  let ssPagaExtra = 0;
-  let netoMesOrdinario = 0;
-  let netoPagaExtra = 0;
+  let brutoMesOrdinario: number;
+  let brutoPagaExtra: number;
+  let irpfMesOrdinario: number;
+  let irpfPagaExtra: number;
+  let ssMesOrdinario: number;
+  let ssPagaExtra: number;
+  let netoMesOrdinario: number;
+  let netoPagaExtra: number;
 
   if (payFrequency === 12) {
     brutoMesOrdinario = round2(baseGrossAnnual / 12);
@@ -1694,7 +1684,8 @@ export function solveGrossFromTargetNet(
     period === 'annual' ? res.netAnnual : res.netoMesOrdinario;
 
   let low = 0;
-  let high = period === 'annual' ? Math.max(safeTarget * 3, 100000) : Math.max(safeTarget * 40, 100000);
+  let high =
+    period === 'annual' ? Math.max(safeTarget * 3, 100000) : Math.max(safeTarget * 40, 100000);
 
   while (getMetric(calculatePayrollFromGross(evalInput, high)) < safeTarget && high < 10_000_000) {
     high *= 2;
@@ -1735,7 +1726,8 @@ export function compareAllRegions(
       ...input,
       regionId,
       useAeatWithholdingForMonthly: false,
-      applyCeutaMelilla60: regionId === 'ceuta' || regionId === 'melilla' ? true : input.applyCeutaMelilla60,
+      applyCeutaMelilla60:
+        regionId === 'ceuta' || regionId === 'melilla' ? true : input.applyCeutaMelilla60,
       applyLaPalma60: regionId === 'canarias' ? input.applyLaPalma60 : false,
     };
 

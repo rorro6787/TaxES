@@ -20,11 +20,7 @@ import { OverviewStory } from './components/OverviewStory';
 import { RegionComparator } from './components/RegionComparator';
 import { SalaryChartsPanel } from './components/SalaryChartsPanel';
 import { TruncateTooltip } from './components/TruncateTooltip';
-import {
-  calculatePayroll,
-  compareAllRegions,
-  createDefaultPayrollInput,
-} from './fiscal/engine';
+import { calculatePayroll, compareAllRegions, createDefaultPayrollInput } from './fiscal/engine';
 import type { PayrollInput, RegionId } from './fiscal/types';
 import { formatEUR, formatPct } from './utils/format';
 import { applyNativePageZoom, loadSavedZoom, saveZoom } from './utils/pageZoom';
@@ -115,9 +111,7 @@ export default function App() {
     <div
       data-split-scroll={useSplitScroll ? 'true' : 'false'}
       className={`bg-slate-50 text-slate-900 flex flex-col ${
-        useSplitScroll
-          ? 'h-full overflow-hidden'
-          : 'min-h-full overflow-x-clip'
+        useSplitScroll ? 'h-full overflow-hidden' : 'min-h-full overflow-x-clip'
       }`}
     >
       <Header
@@ -148,11 +142,7 @@ export default function App() {
         >
           {/* LEFT COLUMN: INDEPENDENTLY SCROLLABLE CONFIGURATOR */}
           <aside
-            className={
-              useSplitScroll
-                ? 'subtle-scrollbar h-full min-h-0 overflow-y-auto pr-1'
-                : ''
-            }
+            className={useSplitScroll ? 'subtle-scrollbar h-full min-h-0 overflow-y-auto pr-1' : ''}
           >
             <BasicSetupCard
               input={input}
@@ -212,7 +202,10 @@ export default function App() {
                     {formatEUR(result.netAnnual)}
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
-                    Bruto: <span className="font-mono-num font-medium text-slate-700">{formatEUR(result.totalCompensationPackageAnnual)}</span>
+                    Bruto:{' '}
+                    <span className="font-mono-num font-medium text-slate-700">
+                      {formatEUR(result.totalCompensationPackageAnnual)}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -230,8 +223,14 @@ export default function App() {
                     {formatEUR(result.irpf.cuotaLiquidaTotal)}
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
-                    Medio <strong className="font-mono-num text-slate-800">{formatPct(result.irpf.tipoEfectivoTotal)}</strong> · SS{' '}
-                    <span className="font-mono-num">{formatPct(result.socialSecurity.effectiveWorkerRate)}</span>
+                    Medio{' '}
+                    <strong className="font-mono-num text-slate-800">
+                      {formatPct(result.irpf.tipoEfectivoTotal)}
+                    </strong>{' '}
+                    · SS{' '}
+                    <span className="font-mono-num">
+                      {formatPct(result.socialSecurity.effectiveWorkerRate)}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -294,9 +293,7 @@ export default function App() {
             <div
               ref={tabContentRef}
               className={`min-w-0 ${
-                useSplitScroll
-                  ? 'subtle-scrollbar min-h-0 flex-1 overflow-y-auto pr-1.5 pb-1'
-                  : ''
+                useSplitScroll ? 'subtle-scrollbar min-h-0 flex-1 overflow-y-auto pr-1.5 pb-1' : ''
               }`}
             >
               {activeTab === 'resumen' && (
@@ -319,10 +316,7 @@ export default function App() {
               )}
 
               {activeTab === 'tramos' && (
-                <IrpfBracketsPanel
-                  result={result}
-                  childAlimonyAnnual={input.childAlimonyAnnual}
-                />
+                <IrpfBracketsPanel result={result} childAlimonyAnnual={input.childAlimonyAnnual} />
               )}
 
               {activeTab === 'coste_empresa' && (
@@ -350,9 +344,7 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'guia' && (
-                <FiscalGuide2027 onSelectRegion={handleSelectRegion} />
-              )}
+              {activeTab === 'guia' && <FiscalGuide2027 onSelectRegion={handleSelectRegion} />}
             </div>
           </section>
         </div>
@@ -364,9 +356,7 @@ export default function App() {
         benefits={input.benefits}
         breakdown={result.benefits}
         onClose={() => setBenefitsOpen(false)}
-        onChange={(nextBenefits) =>
-          setInput((prev) => ({ ...prev, benefits: nextBenefits }))
-        }
+        onChange={(nextBenefits) => setInput((prev) => ({ ...prev, benefits: nextBenefits }))}
       />
 
       {/* MODAL FORM FOR ADVANCED PERSONAL & EMPLOYER OPTIONS */}
@@ -411,6 +401,19 @@ export default function App() {
               className="font-medium text-emerald-700 underline-offset-2 hover:text-emerald-600 hover:underline"
             >
               Documentación
+            </a>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
+            <a
+              href="https://github.com/rorro6787/TaxES/blob/main/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+              translate="no"
+              title="Licencia GNU GPL-3.0-or-later"
+              className="notranslate font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
+            >
+              GPL-3.0
             </a>
           </div>
         </div>

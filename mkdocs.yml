@@ -7,7 +7,7 @@ site_author: Emilio R. Carreira
 repo_url: https://github.com/rorro6787/TaxES
 repo_name: rorro6787/TaxES
 edit_uri: edit/main/docs/
-copyright: Copyright &copy; 2026 TaxES Contributors
+copyright: Copyright &copy; 2026 TaxES Contributors — Licensed under <a href="https://github.com/rorro6787/TaxES/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0-or-later</a>
 
 theme:
   name: material

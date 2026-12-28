@@ -64,6 +64,7 @@ make ci
 ```
 
 What `make ci` verifies:
+- `npm run lint` (`eslint src --max-warnings 0`) + `npm run format:check` (Prettier)
 - `npm run typecheck` (`tsc -b --noEmit`)
 - `npm run test` (`vitest run`)
 - `npm run build` (`tsc -b && vite build`)

@@ -1,12 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  Activity,
-  Home,
-  Info,
-  MapPin,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import { Activity, Home, Info, MapPin, TrendingUp, Users } from 'lucide-react';
 import { REGION_ORDER, REGIONS_2027 } from '../fiscal/data2027';
 import {
   AEAT_TERRITORY_SALARIES_2025,
@@ -35,11 +28,7 @@ interface SalaryChartsPanelProps {
   onSelectRegion: (id: RegionId) => void;
 }
 
-export function SalaryChartsPanel({
-  input,
-  result,
-  onSelectRegion,
-}: SalaryChartsPanelProps) {
+export function SalaryChartsPanel({ input, result, onSelectRegion }: SalaryChartsPanelProps) {
   const [territory, setTerritory] = useState<'spain' | 'region'>('region');
   const [ageGroup, setAgeGroup] = useState<SalaryAgeGroupId | 'all'>('25_34');
   const [hoverSalary, setHoverSalary] = useState<number | null>(null);
@@ -63,10 +52,7 @@ export function SalaryChartsPanel({
     [scope, input.regionId, ageGroup]
   );
 
-  const percentile = useMemo(
-    () => calculateSalaryPercentile(gross, benchmark),
-    [gross, benchmark]
-  );
+  const percentile = useMemo(() => calculateSalaryPercentile(gross, benchmark), [gross, benchmark]);
 
   const keyPercentiles = useMemo(
     () => getKeyPercentiles(benchmark, scope === 'spain'),
@@ -104,7 +90,10 @@ export function SalaryChartsPanel({
 
     const params = fitLogNormal(benchmark);
     const minX = 8000;
-    const maxX = Math.max(85000, Math.ceil((Math.max(gross, benchmark.mean * 2.4) + 8000) / 10000) * 10000);
+    const maxX = Math.max(
+      85000,
+      Math.ceil((Math.max(gross, benchmark.mean * 2.4) + 8000) / 10000) * 10000
+    );
 
     const steps = 140;
     const points: { xVal: number; yVal: number }[] = [];
@@ -128,7 +117,10 @@ export function SalaryChartsPanel({
     };
 
     const linePath = points
-      .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${toSvgX(p.xVal).toFixed(1)} ${toSvgY(p.yVal).toFixed(1)}`)
+      .map(
+        (p, idx) =>
+          `${idx === 0 ? 'M' : 'L'} ${toSvgX(p.xVal).toFixed(1)} ${toSvgY(p.yVal).toFixed(1)}`
+      )
       .join(' ');
 
     const baseY = padT + innerH;
@@ -144,7 +136,10 @@ export function SalaryChartsPanel({
     let shadedPath = '';
     if (userPoints.length > 0) {
       const seg = userPoints
-        .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${toSvgX(p.xVal).toFixed(1)} ${toSvgY(p.yVal).toFixed(1)}`)
+        .map(
+          (p, idx) =>
+            `${idx === 0 ? 'M' : 'L'} ${toSvgX(p.xVal).toFixed(1)} ${toSvgY(p.yVal).toFixed(1)}`
+        )
         .join(' ');
       shadedPath = `${seg} L ${userX.toFixed(1)} ${userY.toFixed(1)} L ${userX.toFixed(1)} ${baseY} L ${toSvgX(minX).toFixed(1)} ${baseY} Z`;
     }
@@ -216,9 +211,7 @@ export function SalaryChartsPanel({
 
   // --- Bar Chart 1: Official INE EAES 2024 CCAA sorted by median (plus selected region if Ceuta/Melilla) ---
   const sortedRegions = useMemo(() => {
-    const allOfficial = REGION_ORDER.filter(
-      (id) => !REGION_SALARY_BENCHMARKS_2027[id].isEstimated
-    )
+    const allOfficial = REGION_ORDER.filter((id) => !REGION_SALARY_BENCHMARKS_2027[id].isEstimated)
       .map((id) => ({
         id,
         name: REGIONS_2027[id].shortName,
@@ -247,15 +240,9 @@ export function SalaryChartsPanel({
       .sort((a, b) => b.median - a.median);
   }, [input.regionId]);
 
-  const maxAgeChartVal = Math.max(
-    gross * 1.08,
-    ...AGE_GROUP_STATS_2027.map((a) => a.mean * 1.15)
-  );
+  const maxAgeChartVal = Math.max(gross * 1.08, ...AGE_GROUP_STATS_2027.map((a) => a.mean * 1.15));
 
-  const maxRegionChartVal = Math.max(
-    gross * 1.08,
-    ...sortedRegions.map((r) => r.mean * 1.15)
-  );
+  const maxRegionChartVal = Math.max(gross * 1.08, ...sortedRegions.map((r) => r.mean * 1.15));
 
   // --- OECD Equivalent Household Net Income ---
   const oecdUnits = calculateOecdConsumptionUnits(
@@ -292,8 +279,8 @@ export function SalaryChartsPanel({
               </h2>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
-              Datos oficiales INE Estructura Salarial (EAES 2024, publicada mayo 2026) · Último
-              dato EPA 2025 (nov. 2026): media{' '}
+              Datos oficiales INE Estructura Salarial (EAES 2024, publicada mayo 2026) · Último dato
+              EPA 2025 (nov. 2026): media{' '}
               <strong className="font-mono-num text-slate-700">
                 {formatEURInt(SPAIN_EPA_SALARY_2025.annualMeanEq12)}
               </strong>{' '}
@@ -381,18 +368,14 @@ export function SalaryChartsPanel({
             <div className="mt-1.5 text-sm leading-snug text-slate-200">
               Con <strong className="font-mono-num text-white">{formatEURInt(gross)}</strong> brutos
               al año, superas aproximadamente al{' '}
-              <strong className="font-mono-num text-emerald-400">
-                {formatPct(percentile, 1)}
-              </strong>{' '}
+              <strong className="font-mono-num text-emerald-400">{formatPct(percentile, 1)}</strong>{' '}
               de los asalariados en {scopeTitle}.
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
             <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>
-                Mediana (P50){benchmark.isEstimated ? ' · est.' : ' · INE oficial'}
-              </span>
+              <span>Mediana (P50){benchmark.isEstimated ? ' · est.' : ' · INE oficial'}</span>
               <span className="h-2 w-2 rounded-full bg-indigo-500" />
             </div>
             <div className="font-mono-num mt-1 text-xl font-bold text-slate-900">
@@ -483,175 +466,168 @@ export function SalaryChartsPanel({
               onPointerMove={handleCurvePointerMove}
               onPointerLeave={() => setHoverSalary(null)}
             >
-            <defs>
-              <linearGradient id="userAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.03" />
-              </linearGradient>
-              <linearGradient id="baseAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.02" />
-              </linearGradient>
-            </defs>
+              <defs>
+                <linearGradient id="userAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.03" />
+                </linearGradient>
+                <linearGradient id="baseAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
 
-            {/* Horizontal baseline */}
-            <line
-              x1="24"
-              y1={chartGeom.baseY}
-              x2={chartGeom.W - 24}
-              y2={chartGeom.baseY}
-              stroke="#cbd5e1"
-              strokeWidth="1"
-            />
+              {/* Horizontal baseline */}
+              <line
+                x1="24"
+                y1={chartGeom.baseY}
+                x2={chartGeom.W - 24}
+                y2={chartGeom.baseY}
+                stroke="#cbd5e1"
+                strokeWidth="1"
+              />
 
-            {/* Full curve fill */}
-            <path d={chartGeom.fullAreaPath} fill="url(#baseAreaGrad)" />
+              {/* Full curve fill */}
+              <path d={chartGeom.fullAreaPath} fill="url(#baseAreaGrad)" />
 
-            {/* Shaded area below user salary */}
-            {chartGeom.shadedPath && (
-              <path d={chartGeom.shadedPath} fill="url(#userAreaGrad)" />
-            )}
+              {/* Shaded area below user salary */}
+              {chartGeom.shadedPath && <path d={chartGeom.shadedPath} fill="url(#userAreaGrad)" />}
 
-            {/* Main distribution curve stroke */}
-            <path
-              d={chartGeom.linePath}
-              fill="none"
-              stroke="#475569"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
+              {/* Main distribution curve stroke */}
+              <path
+                d={chartGeom.linePath}
+                fill="none"
+                stroke="#475569"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
 
-            {/* Median dashed line */}
-            <line
-              x1={chartGeom.medianX}
-              y1={chartGeom.padT + 10}
-              x2={chartGeom.medianX}
-              y2={chartGeom.baseY}
-              stroke="#6366f1"
-              strokeWidth="1.5"
-              strokeDasharray="4 4"
-            />
-            <text
-              x={chartGeom.medianX}
-              y={chartGeom.padT + 4}
-              textAnchor="middle"
-              className="fill-indigo-600 text-[10px] font-semibold"
-            >
-              Mediana
-            </text>
-
-            {/* Mean dashed line (offset label slightly if close to median) */}
-            <line
-              x1={chartGeom.meanX}
-              y1={chartGeom.padT + 22}
-              x2={chartGeom.meanX}
-              y2={chartGeom.baseY}
-              stroke="#f59e0b"
-              strokeWidth="1.5"
-              strokeDasharray="4 4"
-            />
-            <text
-              x={chartGeom.meanX + (Math.abs(chartGeom.meanX - chartGeom.medianX) < 38 ? 20 : 0)}
-              y={chartGeom.padT + 17}
-              textAnchor="middle"
-              className="fill-amber-600 text-[10px] font-semibold"
-            >
-              Media
-            </text>
-
-            {/* User marker line & pin */}
-            <line
-              x1={chartGeom.userX}
-              y1={chartGeom.padT - 8}
-              x2={chartGeom.userX}
-              y2={chartGeom.baseY}
-              stroke="#059669"
-              strokeWidth="2.5"
-            />
-            <circle
-              cx={chartGeom.userX}
-              cy={chartGeom.userY}
-              r="5.5"
-              fill="#059669"
-              stroke="#ffffff"
-              strokeWidth="2.5"
-            />
-
-            {/* User Pill Label */}
-            <g transform={`translate(${Math.min(chartGeom.W - 62, Math.max(62, chartGeom.userX))}, 12)`}>
-              <rect
-                x="-46"
-                y="-11"
-                width="92"
-                height="20"
-                rx="6"
-                fill="#0f172a"
+              {/* Median dashed line */}
+              <line
+                x1={chartGeom.medianX}
+                y1={chartGeom.padT + 10}
+                x2={chartGeom.medianX}
+                y2={chartGeom.baseY}
+                stroke="#6366f1"
+                strokeWidth="1.5"
+                strokeDasharray="4 4"
               />
               <text
-                x="0"
-                y="2.5"
+                x={chartGeom.medianX}
+                y={chartGeom.padT + 4}
                 textAnchor="middle"
-                className="fill-emerald-400 text-[10px] font-bold"
+                className="fill-indigo-600 text-[10px] font-semibold"
               >
-                TÚ · P{Math.round(percentile)}
+                Mediana
               </text>
-            </g>
 
-            {/* Interactive Hover Crosshair */}
-            {curveHover && (
-              <g className="pointer-events-none">
-                <line
-                  x1={curveHover.x}
-                  y1={chartGeom.padT - 4}
-                  x2={curveHover.x}
-                  y2={chartGeom.baseY}
-                  stroke="#0ea5e9"
-                  strokeWidth="1.75"
-                  strokeDasharray="3 3"
-                />
-                <circle
-                  cx={curveHover.x}
-                  cy={curveHover.y}
-                  r="9"
-                  fill="#0ea5e9"
-                  fillOpacity="0.18"
-                />
-                <circle
-                  cx={curveHover.x}
-                  cy={curveHover.y}
-                  r="4.5"
-                  fill="#0ea5e9"
-                  stroke="#ffffff"
-                  strokeWidth="2"
-                />
+              {/* Mean dashed line (offset label slightly if close to median) */}
+              <line
+                x1={chartGeom.meanX}
+                y1={chartGeom.padT + 22}
+                x2={chartGeom.meanX}
+                y2={chartGeom.baseY}
+                stroke="#f59e0b"
+                strokeWidth="1.5"
+                strokeDasharray="4 4"
+              />
+              <text
+                x={chartGeom.meanX + (Math.abs(chartGeom.meanX - chartGeom.medianX) < 38 ? 20 : 0)}
+                y={chartGeom.padT + 17}
+                textAnchor="middle"
+                className="fill-amber-600 text-[10px] font-semibold"
+              >
+                Media
+              </text>
+
+              {/* User marker line & pin */}
+              <line
+                x1={chartGeom.userX}
+                y1={chartGeom.padT - 8}
+                x2={chartGeom.userX}
+                y2={chartGeom.baseY}
+                stroke="#059669"
+                strokeWidth="2.5"
+              />
+              <circle
+                cx={chartGeom.userX}
+                cy={chartGeom.userY}
+                r="5.5"
+                fill="#059669"
+                stroke="#ffffff"
+                strokeWidth="2.5"
+              />
+
+              {/* User Pill Label */}
+              <g
+                transform={`translate(${Math.min(chartGeom.W - 62, Math.max(62, chartGeom.userX))}, 12)`}
+              >
+                <rect x="-46" y="-11" width="92" height="20" rx="6" fill="#0f172a" />
+                <text
+                  x="0"
+                  y="2.5"
+                  textAnchor="middle"
+                  className="fill-emerald-400 text-[10px] font-bold"
+                >
+                  TÚ · P{Math.round(percentile)}
+                </text>
               </g>
-            )}
 
-            {/* X-axis ticks */}
-            {chartGeom.ticks.map((val) => {
-              const x = chartGeom.toSvgX(val);
-              return (
-                <g key={val}>
+              {/* Interactive Hover Crosshair */}
+              {curveHover && (
+                <g className="pointer-events-none">
                   <line
-                    x1={x}
-                    y1={chartGeom.baseY}
-                    x2={x}
-                    y2={chartGeom.baseY + 5}
-                    stroke="#94a3b8"
-                    strokeWidth="1"
+                    x1={curveHover.x}
+                    y1={chartGeom.padT - 4}
+                    x2={curveHover.x}
+                    y2={chartGeom.baseY}
+                    stroke="#0ea5e9"
+                    strokeWidth="1.75"
+                    strokeDasharray="3 3"
                   />
-                  <text
-                    x={x}
-                    y={chartGeom.baseY + 19}
-                    textAnchor="middle"
-                    className="fill-slate-500 text-[11px] font-medium"
-                  >
-                    {Math.round(val / 1000)}k €
-                  </text>
+                  <circle
+                    cx={curveHover.x}
+                    cy={curveHover.y}
+                    r="9"
+                    fill="#0ea5e9"
+                    fillOpacity="0.18"
+                  />
+                  <circle
+                    cx={curveHover.x}
+                    cy={curveHover.y}
+                    r="4.5"
+                    fill="#0ea5e9"
+                    stroke="#ffffff"
+                    strokeWidth="2"
+                  />
                 </g>
-              );
-            })}
-          </svg>
+              )}
+
+              {/* X-axis ticks */}
+              {chartGeom.ticks.map((val) => {
+                const x = chartGeom.toSvgX(val);
+                return (
+                  <g key={val}>
+                    <line
+                      x1={x}
+                      y1={chartGeom.baseY}
+                      x2={x}
+                      y2={chartGeom.baseY + 5}
+                      stroke="#94a3b8"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={x}
+                      y={chartGeom.baseY + 19}
+                      textAnchor="middle"
+                      className="fill-slate-500 text-[11px] font-medium"
+                    >
+                      {Math.round(val / 1000)}k €
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
 
             {/* Floating Hover Tooltip */}
             {curveHover && (
@@ -783,7 +759,9 @@ export function SalaryChartsPanel({
                     <div className="mb-1 flex items-center justify-between text-xs">
                       <span
                         className={`font-semibold ${
-                          isSelected ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+                          isSelected
+                            ? 'text-slate-900'
+                            : 'text-slate-600 group-hover:text-slate-900'
                         }`}
                       >
                         {item.label}
@@ -794,7 +772,9 @@ export function SalaryChartsPanel({
                         )}
                       </span>
                       <span className="font-mono-num text-[11px] text-slate-500">
-                        Mediana <strong className="text-slate-800">{formatEURInt(item.median)}</strong> · Media {formatEURInt(item.mean)}
+                        Mediana{' '}
+                        <strong className="text-slate-800">{formatEURInt(item.median)}</strong> ·
+                        Media {formatEURInt(item.mean)}
                       </span>
                     </div>
                     <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
@@ -904,7 +884,9 @@ export function SalaryChartsPanel({
                     <div className="mb-1 flex items-center justify-between text-xs">
                       <span
                         className={`font-semibold ${
-                          isSelected ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+                          isSelected
+                            ? 'text-slate-900'
+                            : 'text-slate-600 group-hover:text-slate-900'
                         }`}
                       >
                         {item.name}
@@ -920,7 +902,9 @@ export function SalaryChartsPanel({
                         )}
                       </span>
                       <span className="font-mono-num text-[11px] text-slate-500">
-                        Mediana <strong className="text-slate-800">{formatEURInt(item.median)}</strong> · Media {formatEURInt(item.mean)}
+                        Mediana{' '}
+                        <strong className="text-slate-800">{formatEURInt(item.median)}</strong> ·
+                        Media {formatEURInt(item.mean)}
                       </span>
                     </div>
                     <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
@@ -952,7 +936,8 @@ export function SalaryChartsPanel({
                           {item.fullName}
                         </span>
                         <span className="font-mono-num shrink-0 rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                          P{Math.round(regionPct)} · Top {formatPct(regionTop, regionTop < 10 ? 1 : 0)}
+                          P{Math.round(regionPct)} · Top{' '}
+                          {formatPct(regionTop, regionTop < 10 ? 1 : 0)}
                         </span>
                       </div>
                       <div className="mt-1.5 space-y-1 border-t border-white/10 pt-1.5 text-[11px]">

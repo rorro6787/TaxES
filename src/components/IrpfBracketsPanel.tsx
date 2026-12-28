@@ -88,7 +88,8 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                   {formatEUR(irpf.cuotaLiquidaEstatal)}
                 </div>
                 <div className="font-mono-num mt-0.5 text-[11px] text-blue-700">
-                  {formatPct(irpf.tipoEfectivoEstatal)} medio · Mín. {formatEUR(irpf.minimoPersonalFamiliarEstatal)}
+                  {formatPct(irpf.tipoEfectivoEstatal)} medio · Mín.{' '}
+                  {formatEUR(irpf.minimoPersonalFamiliarEstatal)}
                 </div>
               </div>
 
@@ -102,7 +103,8 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                   {formatEUR(irpf.cuotaLiquidaAutonomica)}
                 </div>
                 <div className="font-mono-num mt-0.5 text-[11px] text-violet-700">
-                  {formatPct(irpf.tipoEfectivoAutonomico)} medio · Mín. {formatEUR(irpf.minimoPersonalFamiliarAutonomico)}
+                  {formatPct(irpf.tipoEfectivoAutonomico)} medio · Mín.{' '}
+                  {formatEUR(irpf.minimoPersonalFamiliarAutonomico)}
                 </div>
               </div>
             </>
@@ -127,16 +129,20 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
           <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
             <span>
-              <strong>Bonificación del 60 % aplicada ({region.id === 'canarias' ? 'La Palma' : region.name}):</strong>{' '}
-              Se descuenta −{formatEUR(irpf.deduccionCeutaMelillaLaPalma)} sobre la cuota íntegra; solo tributas el 40 %.
+              <strong>
+                Bonificación del 60 % aplicada (
+                {region.id === 'canarias' ? 'La Palma' : region.name}):
+              </strong>{' '}
+              Se descuenta −{formatEUR(irpf.deduccionCeutaMelillaLaPalma)} sobre la cuota íntegra;
+              solo tributas el 40 %.
             </span>
           </div>
         )}
 
         {childAlimonyAnnual > 0 && !isForal && (
           <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 text-xs text-indigo-950">
-            <strong>Anualidades por alimentos ({formatEUR(childAlimonyAnnual)}):</strong>{' '}
-            Escalas aplicadas por separado (arts. 64 y 75 LIRPF) y mínimo personal incrementado en +1.980 €.
+            <strong>Anualidades por alimentos ({formatEUR(childAlimonyAnnual)}):</strong> Escalas
+            aplicadas por separado (arts. 64 y 75 LIRPF) y mínimo personal incrementado en +1.980 €.
           </div>
         )}
 
@@ -163,11 +169,7 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                     <div
                       key={row.index}
                       className={`px-4 py-3 ${
-                        row.isMarginal
-                          ? 'bg-blue-50/60'
-                          : row.isActive
-                            ? 'bg-white'
-                            : 'opacity-45'
+                        row.isMarginal ? 'bg-blue-50/60' : row.isActive ? 'bg-white' : 'opacity-45'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
@@ -210,7 +212,8 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                     : `Escala Autonómica · ${region.shortName}`}
                 </h3>
                 <span className="text-[11px] font-medium text-violet-700">
-                  {formatPct(region.scale[0].rate)} – {formatPct(region.scale[region.scale.length - 1].rate)}
+                  {formatPct(region.scale[0].rate)} –{' '}
+                  {formatPct(region.scale[region.scale.length - 1].rate)}
                 </span>
               </div>
               <div className="divide-y divide-slate-100 bg-white">
@@ -273,9 +276,7 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                 <thead className="sticky top-0 z-10 bg-slate-50">
                   <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 whitespace-nowrap">
                     <th className="px-4 py-3">Tramo de base</th>
-                    {!isForal && (
-                      <th className="px-3 py-3 text-right text-blue-700">Estado</th>
-                    )}
+                    {!isForal && <th className="px-3 py-3 text-right text-blue-700">Estado</th>}
                     <th className="px-3 py-3 text-right text-violet-700">
                       {isForal ? region.shortName : isCeutaMelilla ? 'Complem.' : region.shortName}
                     </th>
@@ -361,16 +362,22 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-slate-600">Rendimiento íntegro IRPF</span>
-                  <span className="font-mono-num font-semibold">{formatEUR(irpf.rendimientoIntegro)}</span>
+                  <span className="font-mono-num font-semibold">
+                    {formatEUR(irpf.rendimientoIntegro)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">− Cotizaciones deducibles</span>
-                  <span className="font-mono-num text-rose-700">−{formatEUR(irpf.cotizacionesDeducibles)}</span>
+                  <span className="font-mono-num text-rose-700">
+                    −{formatEUR(irpf.cotizacionesDeducibles)}
+                  </span>
                 </div>
                 {irpf.gastosArt19f > 0 && (
                   <div className="flex justify-between">
                     <span className="text-slate-600">− Otros gastos (art. 19.2.f)</span>
-                    <span className="font-mono-num text-rose-700">−{formatEUR(irpf.gastosArt19f)}</span>
+                    <span className="font-mono-num text-rose-700">
+                      −{formatEUR(irpf.gastosArt19f)}
+                    </span>
                   </div>
                 )}
                 {irpf.reduccionArt20 > 0 && (
@@ -382,7 +389,9 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                 {irpf.reduccionTributacionConjunta > 0 && (
                   <div className="flex justify-between text-emerald-800">
                     <span>− Tributación conjunta</span>
-                    <span className="font-mono-num">−{formatEUR(irpf.reduccionTributacionConjunta)}</span>
+                    <span className="font-mono-num">
+                      −{formatEUR(irpf.reduccionTributacionConjunta)}
+                    </span>
                   </div>
                 )}
                 <div className="flex justify-between border-t border-slate-200 pt-2 font-bold text-slate-900">
@@ -402,7 +411,9 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                       <span className="text-slate-600">
                         Cuota íntegra {isCeutaMelilla ? 'complementaria' : 'autonómica'}
                       </span>
-                      <span className="font-mono-num">{formatEUR(irpf.cuotaIntegraAutonomica)}</span>
+                      <span className="font-mono-num">
+                        {formatEUR(irpf.cuotaIntegraAutonomica)}
+                      </span>
                     </div>
                   </>
                 ) : (
@@ -413,14 +424,18 @@ export function IrpfBracketsPanel({ result, childAlimonyAnnual }: IrpfBracketsPa
                     </div>
                     <div className="flex justify-between text-emerald-800">
                       <span>− Deducciones forales en cuota</span>
-                      <span className="font-mono-num">−{formatEUR(irpf.deduccionesForalesCuota)}</span>
+                      <span className="font-mono-num">
+                        −{formatEUR(irpf.deduccionesForalesCuota)}
+                      </span>
                     </div>
                   </>
                 )}
                 {irpf.deduccionCeutaMelillaLaPalma > 0 && (
                   <div className="flex justify-between text-emerald-700">
                     <span>− Deducción 60 %</span>
-                    <span className="font-mono-num">−{formatEUR(irpf.deduccionCeutaMelillaLaPalma)}</span>
+                    <span className="font-mono-num">
+                      −{formatEUR(irpf.deduccionCeutaMelillaLaPalma)}
+                    </span>
                   </div>
                 )}
                 {irpf.deduccionSmi2027 > 0 && (

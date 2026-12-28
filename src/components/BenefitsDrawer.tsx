@@ -125,9 +125,7 @@ export function BenefitsDrawer({
               <Gift className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Retribución flexible y extras
-              </h2>
+              <h2 className="text-base font-bold text-slate-900">Retribución flexible y extras</h2>
               <p className="text-xs text-slate-500">
                 Tarjetas exentas de IRPF, bonus, dietas, kilometraje y regalos.
               </p>
@@ -157,7 +155,11 @@ export function BenefitsDrawer({
                     Ahorro en IRPF: {formatEUR(breakdown.flexIrpfSavingsAnnual)}/año
                   </p>
                   <p className="text-xs text-emerald-800">
-                    Son <strong className="font-mono-num">{formatEUR(breakdown.flexIrpfSavingsMonthly)} más al mes</strong> libres de impuestos.
+                    Son{' '}
+                    <strong className="font-mono-num">
+                      {formatEUR(breakdown.flexIrpfSavingsMonthly)} más al mes
+                    </strong>{' '}
+                    libres de impuestos.
                   </p>
                 </div>
               </div>
@@ -174,7 +176,10 @@ export function BenefitsDrawer({
                 Retribución flexible y beneficios en especie
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                Elige en cada beneficio si sale <strong className="text-slate-700">de tu bruto</strong> (ahorras IRPF sin cambiar tu sueldo total, máx. 30 %) o si lo paga la empresa <strong className="text-emerald-700">aparte</strong> (extra sobre tu salario).
+                Elige en cada beneficio si sale{' '}
+                <strong className="text-slate-700">de tu bruto</strong> (ahorras IRPF sin cambiar tu
+                sueldo total, máx. 30 %) o si lo paga la empresa{' '}
+                <strong className="text-emerald-700">aparte</strong> (extra sobre tu salario).
               </p>
             </div>
 
@@ -478,7 +483,9 @@ export function BenefitsDrawer({
                 {breakdown.bonusAnnual > 0 && (
                   <p className="mt-2 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] text-indigo-900">
                     Neto estimado:{' '}
-                    <strong className="font-mono-num">{formatEUR(breakdown.bonusNetEstimated)}</strong>
+                    <strong className="font-mono-num">
+                      {formatEUR(breakdown.bonusNetEstimated)}
+                    </strong>
                   </p>
                 )}
               </div>

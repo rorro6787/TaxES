@@ -1,10 +1,4 @@
-import {
-  ArrowRight,
-  CreditCard,
-  Info,
-  Sparkles,
-  TrendingDown,
-} from 'lucide-react';
+import { ArrowRight, CreditCard, Info, Sparkles, TrendingDown } from 'lucide-react';
 import type { PayrollInput, PayrollResult } from '../fiscal/types';
 import { formatEUR, formatPct, formatSignedEUR } from '../utils/format';
 
@@ -15,12 +9,7 @@ interface OverviewStoryProps {
   onToggleAeatMode: (useAeat: boolean) => void;
 }
 
-export function OverviewStory({
-  input,
-  result,
-  onGoToTab,
-  onToggleAeatMode,
-}: OverviewStoryProps) {
+export function OverviewStory({ input, result, onGoToTab, onToggleAeatMode }: OverviewStoryProps) {
   const { irpf, socialSecurity: ss, benefits, region } = result;
   const isForal = region.regime === 'foral_pv' || region.regime === 'foral_navarra';
 
@@ -185,7 +174,9 @@ export function OverviewStory({
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
                 <th className="px-4 py-3 sm:px-6">Concepto</th>
-                <th className="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">Tipo / Info</th>
+                <th className="hidden px-4 py-3 text-right whitespace-nowrap sm:table-cell">
+                  Tipo / Info
+                </th>
                 <th className="px-3 py-3 text-right whitespace-nowrap sm:px-4">Anual</th>
                 <th className="px-4 py-3 text-right whitespace-nowrap sm:px-6">Mes normal</th>
               </tr>
@@ -208,7 +199,9 @@ export function OverviewStory({
                     </div>
                   )}
                 </td>
-                <td className="hidden px-4 py-3.5 text-right text-xs text-slate-500 whitespace-nowrap sm:table-cell">100 %</td>
+                <td className="hidden px-4 py-3.5 text-right text-xs text-slate-500 whitespace-nowrap sm:table-cell">
+                  100 %
+                </td>
                 <td className="font-mono-num px-3 py-3.5 text-right font-bold text-slate-900 whitespace-nowrap sm:px-4">
                   {formatEUR(result.totalCompensationPackageAnnual)}
                 </td>
@@ -336,11 +329,10 @@ export function OverviewStory({
       {result.payFrequency === 14 && (
         <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
           <div className="mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              Desglose de tus 14 pagas
-            </h2>
+            <h2 className="text-base font-bold text-slate-900">Desglose de tus 14 pagas</h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Las 2 pagas extra (junio y diciembre) salen más altas porque la Seguridad Social se cotiza prorrateada en los 12 meses ordinarios (0 € SS en la extra, solo IRPF).
+              Las 2 pagas extra (junio y diciembre) salen más altas porque la Seguridad Social se
+              cotiza prorrateada en los 12 meses ordinarios (0 € SS en la extra, solo IRPF).
             </p>
           </div>
 
@@ -372,9 +364,7 @@ export function OverviewStory({
               <div className="font-mono-num mt-1.5 text-xl font-bold">
                 {formatEUR(result.netoMesConExtra)}
               </div>
-              <div className="mt-1 text-xs text-slate-300">
-                Nómina ordinaria + paga extra
-              </div>
+              <div className="mt-1 text-xs text-slate-300">Nómina ordinaria + paga extra</div>
             </div>
           </div>
 
@@ -382,8 +372,15 @@ export function OverviewStory({
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
             <p>
               <strong className="font-semibold text-slate-800">Nota sobre tu nómina real:</strong>{' '}
-              este cálculo asume 14 pagas brutas iguales (<span className="font-mono-num">bruto anual / 14</span>). Si tu convenio excluye pluses mensuales de las pagas extra (por ejemplo, la extra solo incluye salario base y antigüedad, sin plus de convenio, transporte o incentivos), el bruto de la extra será menor que el de un mes normal y su neto puede quedar igual o por debajo. En el caso de{' '}
-              <strong className="font-medium text-slate-700">funcionarios públicos</strong> (régimen no modelado específicamente en este simulador general), además del recorte en sueldo base y trienios en las extras, las cuotas de MUFACE o Clases Pasivas sí se descuentan en 14 pagas.
+              este cálculo asume 14 pagas brutas iguales (
+              <span className="font-mono-num">bruto anual / 14</span>). Si tu convenio excluye
+              pluses mensuales de las pagas extra (por ejemplo, la extra solo incluye salario base y
+              antigüedad, sin plus de convenio, transporte o incentivos), el bruto de la extra será
+              menor que el de un mes normal y su neto puede quedar igual o por debajo. En el caso de{' '}
+              <strong className="font-medium text-slate-700">funcionarios públicos</strong> (régimen
+              no modelado específicamente en este simulador general), además del recorte en sueldo
+              base y trienios en las extras, las cuotas de MUFACE o Clases Pasivas sí se descuentan
+              en 14 pagas.
             </p>
           </div>
         </section>
@@ -457,9 +454,7 @@ export function OverviewStory({
                     )}
                     <span
                       className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                        item.exemptSS
-                          ? 'bg-sky-100 text-sky-800'
-                          : 'bg-slate-100 text-slate-600'
+                        item.exemptSS ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-600'
                       }`}
                     >
                       {item.exemptSS ? 'Sin SS' : 'Cotiza SS'}
