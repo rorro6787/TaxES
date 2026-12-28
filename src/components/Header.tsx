@@ -229,6 +229,16 @@ export function Header({
             >
               2027
             </span>
+            <a
+              href={`https://github.com/rorro6787/TaxES/releases/tag/v${__APP_VERSION__}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              translate="no"
+              title={`Versión v${__APP_VERSION__} — ver notas de la versión en GitHub`}
+              className="notranslate hidden rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200 transition-colors hover:bg-slate-200/80 hover:text-slate-900 lg:inline-block"
+            >
+              v{__APP_VERSION__}
+            </a>
           </div>
         </div>
 

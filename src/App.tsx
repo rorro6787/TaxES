@@ -387,6 +387,16 @@ export default function App() {
             <strong translate="no" className="notranslate font-semibold text-slate-700">
               TaxES 2027
             </strong>{' '}
+            <a
+              href={`https://github.com/rorro6787/TaxES/releases/tag/v${__APP_VERSION__}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              translate="no"
+              title={`Ver release v${__APP_VERSION__} en GitHub`}
+              className="notranslate font-mono text-[11px] font-medium text-slate-500 underline-offset-2 hover:text-emerald-600 hover:underline"
+            >
+              v{__APP_VERSION__}
+            </a>{' '}
             · Simulador salarial, IRPF estatal, autonómico, foral y Seguridad Social
           </span>
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 sm:justify-end">
