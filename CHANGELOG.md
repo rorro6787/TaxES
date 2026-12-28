@@ -10,6 +10,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y e
 
 ## [Unreleased]
 
+### Added
+
+- Añadido acceso directo a la documentación (`Docs`) en la cabecera (`Header.tsx`, sincronizado con el idioma activo ES/EN) y enlace en el pie de página (`App.tsx`).
+
+### Fixed
+
+- Corregida la ruta relativa del logotipo hero en la portada inglesa de la documentación (`docs/index.en.md`: `../assets/logo.svg`) para que cargue correctamente en `/docs/en/`.
+
 ## [Released]
 
 ## [1.1.0] — 2026-12-28 (@rorro6787)

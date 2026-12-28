@@ -4,7 +4,7 @@ hide:
 ---
 
 <div class="taxes-hero" markdown>
-<img src="assets/logo.svg" alt="TaxES Logo" class="taxes-hero-logo">
+<img src="../assets/logo.svg" alt="TaxES Logo" class="taxes-hero-logo">
 <div class="taxes-hero-body" markdown>
 <div class="taxes-badges">
   <span class="taxes-badge">v{{ taxes_version }}</span>

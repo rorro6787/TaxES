@@ -389,7 +389,20 @@ export default function App() {
             </strong>{' '}
             · Simulador salarial, IRPF estatal, autonómico, foral y Seguridad Social
           </span>
-          <span>LIRPF · RDL 46/2026 (MEI 1 %) · RDL 38/2026 (SMI 18.004 €)</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 sm:justify-end">
+            <span>LIRPF · RDL 46/2026 (MEI 1 %) · RDL 38/2026 (SMI 18.004 €)</span>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
+            <a
+              href="https://rorro6787.github.io/TaxES/docs/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-emerald-700 underline-offset-2 hover:text-emerald-600 hover:underline"
+            >
+              Documentación
+            </a>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
   Languages,
   Loader2,
   MapPin,
@@ -417,6 +418,25 @@ export function Header({
               </div>
             )}
           </div>
+
+          {/* Documentation Link (automatically matches active ES/EN language) */}
+          <a
+            href={
+              lang === 'en'
+                ? 'https://rorro6787.github.io/TaxES/docs/en/'
+                : 'https://rorro6787.github.io/TaxES/docs/'
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Abrir documentación de TaxES"
+            title="Documentación y guía de uso de TaxES"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50/70 hover:text-emerald-700 sm:px-3"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-emerald-600" />
+            <span translate="no" className="notranslate hidden md:inline">
+              Docs
+            </span>
+          </a>
 
           {/* Light / Dark Mode Toggle */}
           <button
