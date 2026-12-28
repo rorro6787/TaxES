@@ -10,6 +10,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y e
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.0.0] — 2026-12-28 (@rorro6787)
+
 ### Added
 
 - **Motor fiscal completo de España 2027 (`src/fiscal/`):** Cálculo exacto de IRPF estatal y autonómico para las 17 Comunidades Autónomas + Ceuta y Melilla, incluyendo los 8 mínimos personales y familiares autonómicos propios, deducción del 60 % en Ceuta y Melilla (art. 68.4 LIRPF) y bonificación empresarial del 75 % en SS (RDL 22/2026), simulación opcional de La Palma (Canarias), y regímenes forales de País Vasco (ref. Bizkaia) y Navarra.
@@ -19,4 +23,3 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y e
 - **Controles de usabilidad y accesibilidad:** Zoom nativo de página, modo claro/oscuro, traductor ES/EN en el navegador y diseño adaptable con desplazamiento dividido en escritorio.
 - **CI/CD, versionado automatizado y documentación de usabilidad:** Flujo de releases semánticos (`release.yml`, `scripts/release_stamp.cjs`, `version.txt`, `Makefile`, `CODEOWNERS`), suite de verificación continua (`test.yml`, `docs.yml`), documentación de usuario con Material for MkDocs (`mkdocs.yml`, `docs/`) y reglas/skills de agentes en `.agents/`.
 
-## [Released]
