@@ -14,16 +14,41 @@ Calculadora salarial en React + TypeScript + Vite + Tailwind CSS lista para desp
 - **Retribución flexible, extras y coste total empresa:** Simulación exacta de tique comida, tarjeta transporte, cheque guardería, seguro médico, formación, acciones, bonus (y plurianual −30 %), dietas, kilometraje y desglose completo de cotizaciones patronales por sector AT/EP.
 - **12 y 14 pagas, cálculo inverso Neto → Bruto y comparador instantáneo de las 19 regiones.**
 
-## Desarrollo y tests
+## Desarrollo, tests y calidad (CI)
 
 ```bash
-npm install
-npm run dev      # Servidor local Vite
-npm test         # Suite de tests unitarios (Vitest)
-npm run build    # Verificación TypeScript + bundle de producción
+make install      # npm ci
+make dev          # Servidor local Vite
+make ci           # Puerta de calidad completa: typecheck + Vitest + build
 ```
 
-## Despliegue en Vercel
+## Versionado, Changelog y Releases
+
+Este repositorio sigue **Versionado Semántico (SemVer 2.0.0)** automatizado mediante GitHub Actions (`.github/workflows/release.yml`, `scripts/release_stamp.cjs` y `version.txt`):
+
+- **`major/*` (`X.0.0`):** Cambio de ejercicio fiscal (ej. transición a 2028) o reforma estructural.
+- **`feat/*` (`X.Y.0`):** Nuevas escalas autonómicas/estatales aprobadas por ley, actualizaciones SS/SMI/INE o nuevas funcionalidades.
+- **`fix/*`, `patch/*`, `hotfix/*` (`X.Y.Z`):** Correcciones de cálculo fiscal, erratas o mejoras menores.
+
+```bash
+make branch                      # Crea una rama con el prefijo semántico adecuado
+make release-dry-run BUMP=minor  # Previsualiza la siguiente versión sin modificar archivos
+make version                     # Muestra la versión actual en version.txt
+```
+
+Consulta [CHANGELOG.md](CHANGELOG.md) y la guía de [Versionado y Releases](docs/versionado-y-releases.md) para más detalles.
+
+## Documentación de usabilidad
+
+La documentación de usuario está construida con **Material for MkDocs** (`mkdocs.yml` y `docs/`):
+
+```bash
+make docs-install   # Instala mkdocs-material
+make docs-serve     # Previsualización local con recarga en vivo
+make docs-build     # Validación estricta (idéntica a .github/workflows/docs.yml)
+```
+
+## Despliegue en Vercel y GitHub Pages
 
 El repositorio incluye `vercel.json` preconfigurado para Vite:
 
@@ -31,4 +56,4 @@ El repositorio incluye `vercel.json` preconfigurado para Vite:
 npx vercel --prod
 ```
 
-O importa el repositorio directamente desde el panel de Vercel (`Framework Preset: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
+O importa el repositorio directamente desde el panel de Vercel (`Framework Preset: Vite`, `Build Command: npm run build`, `Output Directory: dist`). Además, cada `push` a `main` despliega automáticamente la aplicación en GitHub Pages mediante `.github/workflows/deploy.yml`.
