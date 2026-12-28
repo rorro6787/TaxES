@@ -36,8 +36,9 @@ trigger: always_on
 - Preserve desktop split-scroll behavior, responsive mobile layout, native page zoom (`pageZoom.ts`), light/dark theme support (`theme.ts`), and ES/EN browser translation (`browserTranslate.ts`) across all UI changes.
 - Avoid overflowing labels or clipped tooltips; reuse `TruncateTooltip` and `formatEUR`/`formatPct` helpers.
 
-### Rule 4: Usability Documentation Synchronization
-- Whenever user-facing features, tabs, benefits, or fiscal rules are added or modified, update the corresponding pages in `docs/` in the same PR and verify with `make docs-build` (if MkDocs is available locally).
+### Rule 4: Usability Documentation & README Synchronization
+- Whenever user-facing features, tabs, benefits, fiscal rules, or workflows are added or modified, update the corresponding pages in `docs/` and keep `README.md` (badges, Live App URL `https://rorro6787.github.io/TaxES/`, Live Docs URL `https://rorro6787.github.io/TaxES/docs/`, capabilities, and Makefile commands) aligned in the same PR.
+- Verify MkDocs strict build with `make docs-build` (when MkDocs is available locally); `.github/workflows/docs.yml` validates it on every PR and `.github/workflows/deploy.yml` publishes both the SPA (`/`) and MkDocs site (`/docs/`) to GitHub Pages on push to `main`.
 
 ---
 

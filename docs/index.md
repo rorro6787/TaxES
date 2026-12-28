@@ -18,8 +18,8 @@ hide:
 Calculadora interactiva de nómina y fiscalidad diseñada para ofrecer **exactitud normativa en el ejercicio {{ taxes_fiscal_year }}** en las **17 Comunidades Autónomas, Ceuta y Melilla**, con cálculo bidireccional Bruto ↔ Neto, retribución flexible, coste total empresa y percentiles oficiales INE/AEAT.
 
 <div class="taxes-hero-actions" markdown>
-[Primeros Pasos](guia-rapida/inicio-rapido.md){ .md-button .md-button--primary }
-[Guía de Uso](guia-uso/configuracion-basica.md){ .md-button }
+[Abrir Simulador Web](https://rorro6787.github.io/TaxES/){ .md-button .md-button--primary }
+[Primeros Pasos](guia-rapida/inicio-rapido.md){ .md-button }
 [Normativa Fiscal 2027](normativa-fiscal.md){ .md-button }
 </div>
 </div>
