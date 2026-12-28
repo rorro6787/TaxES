@@ -10,6 +10,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y e
 
 ## [Unreleased]
 
+### Added
+
+- Inyectada automáticamente la versión de la aplicación (`version.txt`) en tiempo de compilación (`vite.config.ts` → `__APP_VERSION__`) y mostrada como insignia enlazada a GitHub Releases en la cabecera (`Header.tsx`) y el pie de página (`App.tsx`).
+
 ## [Released]
 
 ## [1.1.1] — 2026-12-28 (@rorro6787)
