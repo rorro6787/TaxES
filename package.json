@@ -1,12 +1,19 @@
 {
   "name": "nomina-exacta-2027",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
+  "description": "Simulador salarial y fiscal de España (2027) para las 17 CCAA, Ceuta y Melilla",
+  "author": "Emilio R. Carreira",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rorro6787/TaxES.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },

@@ -1,0 +1,106 @@
+site_name: TaxES — Simulador Salarial y Fiscal de España
+site_url: https://rorro6787.github.io/TaxES/docs/
+site_description: >-
+  Documentación de uso y referencia normativa de TaxES, calculadora salarial y
+  fiscal para las 17 Comunidades Autónomas, Ceuta y Melilla (ejercicio 2027).
+site_author: Emilio R. Carreira
+repo_url: https://github.com/rorro6787/TaxES
+repo_name: rorro6787/TaxES
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 TaxES Contributors
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  language: es
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: slate
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Cambiar a modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: slate
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Cambiar a modo claro
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.action.edit
+
+hooks:
+  - docs/hooks.py
+
+plugins:
+  - search:
+      lang: es
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/rorro6787/TaxES
+      name: TaxES en GitHub
+  generator: false
+
+nav:
+  - Inicio: index.md
+  - Guía Rápida:
+      - Primeros Pasos: guia-rapida/inicio-rapido.md
+      - Instalación y Despliegue: guia-rapida/instalacion.md
+  - Guía de Uso:
+      - Configuración Salarial y Familiar: guia-uso/configuracion-basica.md
+      - Retribución Flexible, Bonus y Dietas: guia-uso/retribucion-flexible.md
+      - Pestañas y Análisis de Resultados: guia-uso/pestanas-y-analisis.md
+  - Normativa Fiscal 2027: normativa-fiscal.md
+  - Versionado y Releases: versionado-y-releases.md
+  - Changelog: changelog.md
