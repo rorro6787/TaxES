@@ -18,11 +18,12 @@ TaxES maintains a Material for MkDocs documentation site (`mkdocs.yml` + `docs/`
 - `docs/versionado-y-releases.md`: SemVer policy for tax law changes and GitHub Actions flow.
 - `docs/changelog.md`: Auto-synced changelog page (do not edit release entries here; edit root `CHANGELOG.md`).
 
-## 2. Keeping Docs in Sync
+## 2. Keeping Docs in Sync (Bilingual ES / EN)
 
-- Write end-user documentation in clear, concise **Spanish** matching the UI labels in `src/components/`.
+- TaxES docs use `mkdocs-static-i18n` (`docs_structure: suffix`): every Spanish page (`<page>.md`) has an English counterpart (`<page>.en.md`) powering the Material header language switcher (`Español` ↔ `English`).
+- Write Spanish pages matching the UI labels in `src/components/`, and keep the corresponding `.en.md` file updated in the same PR.
 - Never hardcode the package version in prose; use `{{ taxes_version }}` so `docs/hooks.py` keeps it synchronized automatically.
-- Whenever adding a new page under `docs/`, register it in `nav:` inside `mkdocs.yml`.
+- Whenever adding a new page under `docs/`, register it in `nav:` and `nav_translations:` inside `mkdocs.yml`.
 
 ## 3. Local Preview & Strict Validation
 
