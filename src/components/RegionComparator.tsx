@@ -31,7 +31,8 @@ export function RegionComparator({
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-slate-500">
-            Con tu bruto anual ({formatEUR(grossAnnual)}) y situación actual. Haz clic en una fila para seleccionarla.
+            Con tu bruto anual ({formatEUR(grossAnnual)}) y situación actual. Haz clic en una fila
+            para seleccionarla.
           </p>
         </div>
 
@@ -59,18 +60,14 @@ export function RegionComparator({
               type="button"
               onClick={() => onSelectRegion(item.regionId)}
               className={`block w-full px-5 py-3.5 text-left transition-colors cursor-pointer sm:px-6 ${
-                isSelected
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-900 hover:bg-slate-50'
+                isSelected ? 'bg-slate-900 text-white' : 'bg-white text-slate-900 hover:bg-slate-50'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <span
                     className={`font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                      isSelected
-                        ? 'bg-emerald-500 text-slate-950'
-                        : 'bg-slate-100 text-slate-600'
+                      isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {idx + 1}
@@ -142,9 +139,7 @@ export function RegionComparator({
                             : 'text-slate-400'
                     }`}
                   >
-                    {isSelected
-                      ? 'Selección actual'
-                      : formatSignedEUR(item.differenceVsSelected)}
+                    {isSelected ? 'Selección actual' : formatSignedEUR(item.differenceVsSelected)}
                   </div>
                 </div>
               </div>

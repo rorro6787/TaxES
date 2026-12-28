@@ -1,19 +1,12 @@
 import { useEffect } from 'react';
+import { Building2, FileText, RotateCcw, SlidersHorizontal, User, X } from 'lucide-react';
 import {
-  Building2,
-  FileText,
-  RotateCcw,
-  SlidersHorizontal,
-  User,
-  X,
-} from 'lucide-react';
-import { EMPLOYER_ATEP_SECTORS, NAVARRA_2027, PAIS_VASCO_2027, REGIONS_2027 } from '../fiscal/data2027';
-import type {
-  AgeBracket,
-  DisabilityGrade,
-  EmployerSectorId,
-  PayrollInput,
-} from '../fiscal/types';
+  EMPLOYER_ATEP_SECTORS,
+  NAVARRA_2027,
+  PAIS_VASCO_2027,
+  REGIONS_2027,
+} from '../fiscal/data2027';
+import type { AgeBracket, DisabilityGrade, EmployerSectorId, PayrollInput } from '../fiscal/types';
 
 interface AdvancedOptionsModalProps {
   open: boolean;
@@ -22,13 +15,18 @@ interface AdvancedOptionsModalProps {
   onChange: (next: PayrollInput) => void;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function countActiveAdvancedOptions(input: PayrollInput): number {
   let count = 0;
   if (input.ageBracket !== 'under65') count++;
   if (input.taxpayerDisability !== 'none') count++;
   if (input.employerSector !== 'oficinas') count++;
   if (input.numChildren > 0 && input.childrenUnder3 > 0) count++;
-  if (input.numChildren > 0 && input.childrenExclusive && input.familySituation !== 'monoparental') {
+  if (
+    input.numChildren > 0 &&
+    input.childrenExclusive &&
+    input.familySituation !== 'monoparental'
+  ) {
     count++;
   }
   if (input.ascendants65to74 > 0) count++;
@@ -120,9 +118,7 @@ export function AdvancedOptionsModal({
               <SlidersHorizontal className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Opciones personales y empresa
-              </h2>
+              <h2 className="text-base font-bold text-slate-900">Opciones personales y empresa</h2>
               <p className="text-xs text-slate-500">
                 Ajustes de IRPF personal, cargas familiares y cotización empresarial.
               </p>
@@ -367,9 +363,7 @@ export function AdvancedOptionsModal({
               <select
                 id="advSector"
                 value={input.employerSector}
-                onChange={(e) =>
-                  update({ employerSector: e.target.value as EmployerSectorId })
-                }
+                onChange={(e) => update({ employerSector: e.target.value as EmployerSectorId })}
                 className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 focus:outline-none"
               >
                 {Object.values(EMPLOYER_ATEP_SECTORS).map((sec) => (

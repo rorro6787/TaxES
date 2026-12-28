@@ -9,6 +9,7 @@
   <a href="https://github.com/rorro6787/TaxES/actions/workflows/docs.yml"><img src="https://github.com/rorro6787/TaxES/actions/workflows/docs.yml/badge.svg" alt="Docs Check" /></a>
   <a href="https://github.com/rorro6787/TaxES/actions/workflows/deploy.yml"><img src="https://github.com/rorro6787/TaxES/actions/workflows/deploy.yml/badge.svg" alt="Deploy" /></a>
   <a href="https://github.com/rorro6787/TaxES/releases"><img src="https://img.shields.io/github/v/release/rorro6787/TaxES?sort=semver" alt="Latest Release" /></a>
+  <a href="https://github.com/rorro6787/TaxES/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue.svg" alt="License: GPLv3" /></a>
   <a href="https://rorro6787.github.io/TaxES/docs/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-teal.svg" alt="Documentation" /></a>
   <a href="https://rorro6787.github.io/TaxES/"><img src="https://img.shields.io/badge/web%20app-TaxES%202027-10b981.svg" alt="Live Web App" /></a>
 </p>
@@ -103,3 +104,9 @@ Consulta [CHANGELOG.md](CHANGELOG.md) y la guía de [Versionado y Releases](http
 
 - **GitHub Pages (automático en `main`):** [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publica simultáneamente la aplicación web en [`https://rorro6787.github.io/TaxES/`](https://rorro6787.github.io/TaxES/) y la documentación MkDocs en [`https://rorro6787.github.io/TaxES/docs/`](https://rorro6787.github.io/TaxES/docs/).
 - **Vercel:** El repositorio incluye `vercel.json` preconfigurado para Vite (`npx vercel --prod` o importación directa con `Framework Preset: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
+
+---
+
+## 📄 Licencia
+
+Distribuido bajo licencia **[GNU General Public License v3.0 o posterior (GPL-3.0-or-later)](LICENSE)**.

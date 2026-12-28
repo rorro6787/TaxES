@@ -189,8 +189,7 @@ export function getCombinedBenchmark(
     return SPAIN_SALARY_BENCHMARK_2027;
   }
 
-  const ageStats =
-    AGE_GROUP_STATS_2027.find((a) => a.id === ageGroupId) ?? AGE_GROUP_STATS_2027[2];
+  const ageStats = AGE_GROUP_STATS_2027.find((a) => a.id === ageGroupId) ?? AGE_GROUP_STATS_2027[2];
 
   if (scope === 'spain_age') {
     return {
@@ -225,9 +224,8 @@ function erf(x: number): number {
   const t = 1 / (1 + 0.3275911 * ax);
   const y =
     1 -
-    (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t +
-      0.254829592) *
-      t) *
+    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
+      t *
       Math.exp(-ax * ax);
   return sign * y;
 }
@@ -252,10 +250,7 @@ export function fitLogNormal(benchmark: SalaryBenchmark): LogNormalParams {
 /**
  * Devuelve el percentil estimado (0,1 a 99,9) para un salario bruto dado mediante ajuste log-normal.
  */
-export function calculateSalaryPercentile(
-  grossAnnual: number,
-  benchmark: SalaryBenchmark
-): number {
+export function calculateSalaryPercentile(grossAnnual: number, benchmark: SalaryBenchmark): number {
   if (grossAnnual <= 0) return 0;
   const { mu, sigma } = fitLogNormal(benchmark);
   const z = (Math.log(grossAnnual) - mu) / sigma;
@@ -278,10 +273,7 @@ export function logNormalPdf(x: number, params: LogNormalParams): number {
  * Cuando el ámbito es toda España (`useOfficialSpainPercentiles = true`), P10, P25, P50, P75 y P90
  * son los valores OFICIALES EXACTOS publicados por el INE (EAES 2024, Tabla 28191).
  */
-export function getKeyPercentiles(
-  benchmark: SalaryBenchmark,
-  useOfficialSpainPercentiles = false
-) {
+export function getKeyPercentiles(benchmark: SalaryBenchmark, useOfficialSpainPercentiles = false) {
   const { mu, sigma } = fitLogNormal(benchmark);
   const q = (z: number) => Math.round(Math.exp(mu + sigma * z));
 

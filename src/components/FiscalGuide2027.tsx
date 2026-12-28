@@ -46,10 +46,10 @@ export function FiscalGuide2027({ onSelectRegion }: FiscalGuide2027Props) {
               2. SMI 2027 Exento
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              SMI de <strong className="font-mono-num text-slate-900">18.004 €/año</strong>{' '}
-              (1.286 € × 14, RD 1013/2026) con deducción DA 61.ª / art. 85.3 RIRPF de{' '}
-              <strong className="font-mono-num text-slate-900">1.033,58 €</strong> (RDL 38/2026,
-              sin otras rentas no exentas &gt; 6.500 €) hasta 23.171,89 €.
+              SMI de <strong className="font-mono-num text-slate-900">18.004 €/año</strong> (1.286 €
+              × 14, RD 1013/2026) con deducción DA 61.ª / art. 85.3 RIRPF de{' '}
+              <strong className="font-mono-num text-slate-900">1.033,58 €</strong> (RDL 38/2026, sin
+              otras rentas no exentas &gt; 6.500 €) hasta 23.171,89 €.
             </p>
           </div>
 
@@ -78,9 +78,7 @@ export function FiscalGuide2027({ onSelectRegion }: FiscalGuide2027Props) {
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
               <li className="flex gap-2">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                <span>
-                  Escala estatal + complementaria estatal (tope 22,50 % desde 60.000 €).
-                </span>
+                <span>Escala estatal + complementaria estatal (tope 22,50 % desde 60.000 €).</span>
               </li>
               <li className="flex gap-2">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />

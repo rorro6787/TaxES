@@ -5,13 +5,7 @@ import {
   preserveWhitespace,
   shouldTranslateText,
 } from '../browserTranslate';
-import {
-  clampZoom,
-  ZOOM_DEFAULT,
-  ZOOM_MAX,
-  ZOOM_MIN,
-  ZOOM_STEP,
-} from '../pageZoom';
+import { clampZoom, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../pageZoom';
 import { loadInitialTheme } from '../theme';
 
 describe('Theme utilities (theme.ts)', () => {

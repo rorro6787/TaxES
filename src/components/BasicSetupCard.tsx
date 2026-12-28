@@ -1,17 +1,6 @@
-import {
-  ChevronRight,
-  Gift,
-  MapPin,
-  SlidersHorizontal,
-  Sparkles,
-} from 'lucide-react';
+import { ChevronRight, Gift, MapPin, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { REGION_ORDER, REGIONS_2027 } from '../fiscal/data2027';
-import type {
-  BenefitsBreakdown,
-  FamilySituation,
-  PayrollInput,
-  RegionId,
-} from '../fiscal/types';
+import type { BenefitsBreakdown, FamilySituation, PayrollInput, RegionId } from '../fiscal/types';
 import { formatEUR } from '../utils/format';
 import { countActiveAdvancedOptions } from './AdvancedOptionsModal';
 import { TruncateTooltip } from './TruncateTooltip';
@@ -57,12 +46,8 @@ export function BasicSetupCard({
     <div className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
       {/* Header */}
       <div className="border-b border-slate-100 px-5 py-4">
-        <h1 className="text-base font-bold tracking-tight text-slate-900">
-          Configura tu nómina
-        </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Los cálculos se actualizan al instante.
-        </p>
+        <h1 className="text-base font-bold tracking-tight text-slate-900">Configura tu nómina</h1>
+        <p className="mt-0.5 text-xs text-slate-500">Los cálculos se actualizan al instante.</p>
       </div>
 
       <div className="space-y-5 p-5">
@@ -252,9 +237,7 @@ export function BasicSetupCard({
                 <input
                   type="checkbox"
                   checked={input.applyCeutaMelillaPrivatePlus25}
-                  onChange={(e) =>
-                    update({ applyCeutaMelillaPrivatePlus25: e.target.checked })
-                  }
+                  onChange={(e) => update({ applyCeutaMelillaPrivatePlus25: e.target.checked })}
                   className="h-3.5 w-3.5 accent-emerald-700"
                 />
                 <span>Sumar Plus Residencia (+25 %)</span>
@@ -263,16 +246,12 @@ export function BasicSetupCard({
                 <input
                   type="checkbox"
                   checked={input.applyCeutaMelillaEmployerBonus75}
-                  onChange={(e) =>
-                    update({ applyCeutaMelillaEmployerBonus75: e.target.checked })
-                  }
+                  onChange={(e) => update({ applyCeutaMelillaEmployerBonus75: e.target.checked })}
                   className="h-3.5 w-3.5 accent-emerald-700"
                 />
                 <span>
                   Bonificación SS empresa 75 %{' '}
-                  <span className="text-[11px] font-normal text-emerald-800/80">
-                    (indefinidos)
-                  </span>
+                  <span className="text-[11px] font-normal text-emerald-800/80">(indefinidos)</span>
                 </span>
               </label>
               {input.applyCeutaMelillaEmployerBonus75 && input.contractType === 'temporal' && (
@@ -295,7 +274,8 @@ export function BasicSetupCard({
               <span>
                 Simular −60 % IRPF La Palma{' '}
                 <span className="block text-[11px] font-normal text-sky-800/80">
-                  Prorrogada hasta 2026 (RDL 23/2026); prórroga estatal 2027 pendiente de aprobación.
+                  Prorrogada hasta 2026 (RDL 23/2026); prórroga estatal 2027 pendiente de
+                  aprobación.
                 </span>
               </span>
             </label>
@@ -431,7 +411,8 @@ export function BasicSetupCard({
                 <span>Retribución flexible y extras</span>
                 {benefitsBreakdown.flexIrpfSavingsAnnual > 0 && (
                   <span className="ml-1.5 inline-flex items-center gap-0.5 text-[11px] text-emerald-700">
-                    <Sparkles className="h-3 w-3" />−{formatEUR(benefitsBreakdown.flexIrpfSavingsAnnual)}
+                    <Sparkles className="h-3 w-3" />−
+                    {formatEUR(benefitsBreakdown.flexIrpfSavingsAnnual)}
                   </span>
                 )}
               </TruncateTooltip>

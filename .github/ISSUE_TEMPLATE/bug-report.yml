@@ -1,0 +1,22 @@
+name: Reporte de error (cálculo o interfaz)
+description: Reportar un fallo de cálculo fiscal o un problema visual/de usabilidad en la aplicación.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Descripción del error
+      placeholder: "Explica qué ocurre y qué resultado esperabas."
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Parámetros usados en el simulador (si es un error de cálculo)
+      placeholder: "Ej. Bruto 40.000 €, Madrid, 12 pagas, indefinido, 1 hijo menor de 3 años..."
+  - type: input
+    id: environment
+    attributes:
+      label: Navegador y dispositivo
+      placeholder: "Ej. Safari macOS, Chrome Windows, iOS..."

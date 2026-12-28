@@ -304,8 +304,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     },
     minCombinedRate: 18.75,
     maxCombinedRate: 47.0,
-    legalSource: 'Presupuestos Andalucía 2027 (aprobados 22/12/2026 · BOJA) y Ley 5/2021 de Tributos Cedidos',
-    summary: '5 tramos autonómicos rebajados −0,25 puntos hasta 60.000 € (9,25 % – 22,50 %) y mínimo propio de 5.790 €.',
+    legalSource:
+      'Presupuestos Andalucía 2027 (aprobados 22/12/2026 · BOJA) y Ley 5/2021 de Tributos Cedidos',
+    summary:
+      '5 tramos autonómicos rebajados −0,25 puntos hasta 60.000 € (9,25 % – 22,50 %) y mínimo propio de 5.790 €.',
     highlights: [
       'Rebaja aprobada para 2027 de −0,25 puntos en los 4 primeros tramos (9,25 % / 11,75 % / 14,75 % / 18,25 %).',
       'Mínimo personal y familiar autonómico incrementado un +4,3 % (5.790 € contribuyente, 2.510 € primer hijo).',
@@ -334,7 +336,8 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minCombinedRate: 18.75,
     maxCombinedRate: 50.0,
     legalSource: 'Presupuestos Aragón 2027 (aprobados 22/12/2026 · BOA) y DL 1/2005 de Aragón',
-    summary: '9 tramos autonómicos rebajados −0,25 puntos hasta 52.500 € (9,25 % – 25,50 %) con tramos deflactados +5 %.',
+    summary:
+      '9 tramos autonómicos rebajados −0,25 puntos hasta 52.500 € (9,25 % – 25,50 %) con tramos deflactados +5 %.',
     highlights: [
       'Rebaja aprobada para 2027 de −0,25 puntos en los 4 primeros tramos (< 52.500 €: 9,25 % / 11,75 % / 14,75 % / 18,25 %).',
       'Aplica los mínimos personales y familiares estatales (5.550 € contribuyente).',
@@ -372,8 +375,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     },
     minCombinedRate: 18.5,
     maxCombinedRate: 50.5,
-    legalSource: 'Decreto Legislativo 2/2014 del Principado de Asturias (BOPA) · Mínimos autonómicos +10 %',
-    summary: '8 tramos autonómicos (9,00 % – 26,00 %) con mínimo personal y familiar autonómico elevado un +10 % (6.105 €).',
+    legalSource:
+      'Decreto Legislativo 2/2014 del Principado de Asturias (BOPA) · Mínimos autonómicos +10 %',
+    summary:
+      '8 tramos autonómicos (9,00 % – 26,00 %) con mínimo personal y familiar autonómico elevado un +10 % (6.105 €).',
     highlights: [
       'Primer tramo reducido al 9,00 % y mínimos personales/familiares autonómicos +10 % (6.105 €).',
       'Progresividad acentuada a partir de 33.007,20 € (19,20 %) hasta el 26,00 % desde 175.000 €.',
@@ -414,7 +419,8 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minCombinedRate: 18.5,
     maxCombinedRate: 49.25,
     legalSource: 'Decreto Legislativo 1/2014 de Illes Balears (BOIB)',
-    summary: '9 tramos autonómicos (9,00 % – 24,75 %) y mínimos autonómicos mejorados a partir del 2.º hijo, mayores de 65 y discapacidad.',
+    summary:
+      '9 tramos autonómicos (9,00 % – 24,75 %) y mínimos autonómicos mejorados a partir del 2.º hijo, mayores de 65 y discapacidad.',
     highlights: [
       'Primer tramo del 9,00 % hasta 10.000 € y 11,25 % de 10.000 € a 18.000 €.',
       'Mínimo autonómico incrementado un +10 % para 2.º hijo y sucesivos (2.970 / 4.400 / 4.950 €), mayores de 65 y discapacidad.',
@@ -452,8 +458,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minCombinedRate: 18.5,
     maxCombinedRate: 50.5,
     hasLaPalmaOption: true,
-    legalSource: 'Presupuestos Canarias 2027 (aprobados 21/12/2026 · BOC) y DL 1/2009 Canarias · Escala deflactada +2,3 %',
-    summary: 'Escala autonómica propia de 7 tramos deflactados para 2027 (9,00 % – 26,00 %; 1.º tramo hasta 14.064 €) y mínimo propio (5.606 €). SIN bonificación general del 60 %.',
+    legalSource:
+      'Presupuestos Canarias 2027 (aprobados 21/12/2026 · BOC) y DL 1/2009 Canarias · Escala deflactada +2,3 %',
+    summary:
+      'Escala autonómica propia de 7 tramos deflactados para 2027 (9,00 % – 26,00 %; 1.º tramo hasta 14.064 €) y mínimo propio (5.606 €). SIN bonificación general del 60 %.',
     highlights: [
       'Aclaración crucial: Canarias tributa por IRPF completo (estatal + escala autonómica canaria de 7 tramos). NO tiene la deducción general del 60 % de Ceuta y Melilla (su REF afecta al IGIC, no al IRPF salarial general).',
       'Escala autonómica deflactada (~+2,3 %, Presupuestos 2027 aprobados el 21/12/2026): 9,00 % hasta 14.064 €, 11,50 % hasta 19.869 €, 14,00 % hasta 36.750 €, hasta 26,00 % (>126.591 €).',
@@ -479,8 +487,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minimosAutonomicos: null,
     minCombinedRate: 18.0,
     maxCombinedRate: 49.0,
-    legalSource: 'Decreto Legislativo 62/2008 de Cantabria (BOC) · Vigente 2027 (proyecto de deflactación rechazado)',
-    summary: '6 tramos autonómicos con tipos iniciales reducidos (8,50 % hasta 13.000 € y 11,00 % hasta 21.000 €).',
+    legalSource:
+      'Decreto Legislativo 62/2008 de Cantabria (BOC) · Vigente 2027 (proyecto de deflactación rechazado)',
+    summary:
+      '6 tramos autonómicos con tipos iniciales reducidos (8,50 % hasta 13.000 € y 11,00 % hasta 21.000 €).',
     highlights: [
       'Tramos bajos y medios muy competitivos (8,50 % / 11,00 % / 14,50 % / 18,00 %), mantenidos para 2027 al rechazarse el proyecto de presupuestos 2027.',
       'Aplica los mínimos personales y familiares estatales (5.550 €).',
@@ -529,8 +539,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minimosAutonomicos: null,
     minCombinedRate: 18.25,
     maxCombinedRate: 46.0,
-    legalSource: 'Presupuestos y Ley de Medidas Tributarias Castilla y León 2027 (aprobados dic. 2026 · BOCyL) y DL 1/2013',
-    summary: '5 tramos autonómicos con primer tramo rebajado al 8,75 % en 2027 (8,75 % – 21,50 %), segundo marginal máximo más bajo del régimen común.',
+    legalSource:
+      'Presupuestos y Ley de Medidas Tributarias Castilla y León 2027 (aprobados dic. 2026 · BOCyL) y DL 1/2013',
+    summary:
+      '5 tramos autonómicos con primer tramo rebajado al 8,75 % en 2027 (8,75 % – 21,50 %), segundo marginal máximo más bajo del régimen común.',
     highlights: [
       'Rebaja 2027 del tipo mínimo autonómico del 9,00 % al 8,75 % (combinado inicial 18,25 %) y tercer tramo al 14,00 %.',
       'Tipo máximo autonómico del 21,50 % (combinado máximo 46,00 %).',
@@ -558,7 +570,8 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minCombinedRate: 19.0,
     maxCombinedRate: 50.0,
     legalSource: 'Código Tributario de Cataluña · Decret-llei 5/2025 (DOGC)',
-    summary: '8 tramos autonómicos reformados (9,50 % hasta 12.500 €; 12,50 % hasta 22.000 €; hasta 25,50 % desde 175.000 €).',
+    summary:
+      '8 tramos autonómicos reformados (9,50 % hasta 12.500 €; 12,50 % hasta 22.000 €; hasta 25,50 % desde 175.000 €).',
     highlights: [
       'Primer tramo reducido al 9,50 % hasta 12.500 € tras la reforma catalana.',
       'Tramos intermedios superiores al promedio estatal (16,00 % desde 22.000 € y 19,00 % desde 33.000 €).',
@@ -599,8 +612,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     },
     minCombinedRate: 18.2,
     maxCombinedRate: 53.75,
-    legalSource: 'Ley 5/2026 de la Generalitat Valenciana (DOGV 10/08/2026), Disposición Transitoria 3.ª (tarifa 2027)',
-    summary: '11 tramos autonómicos específicos 2027 (8,70 % – 29,25 %) y mínimos autonómicos +10 % (6.105 €).',
+    legalSource:
+      'Ley 5/2026 de la Generalitat Valenciana (DOGV 10/08/2026), Disposición Transitoria 3.ª (tarifa 2027)',
+    summary:
+      '11 tramos autonómicos específicos 2027 (8,70 % – 29,25 %) y mínimos autonómicos +10 % (6.105 €).',
     highlights: [
       'Aplica la rebaja escalonada de la DT 3.ª de la Ley 5/2026 para 2027 (-0,10 puntos adicionales en los 11 tramos respecto a 2026).',
       'Mínimo personal y familiar autonómico incrementado un +10 % (6.105 € contribuyente; 2.640 € primer hijo).',
@@ -628,8 +643,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minimosAutonomicos: null,
     minCombinedRate: 17.0,
     maxCombinedRate: 49.5,
-    legalSource: 'Presupuestos Extremadura 2027 (aprobados 23/12/2026 · DOE) y DL 1/2018 de Extremadura',
-    summary: '9 tramos autonómicos con el tipo inicial más bajo de la España peninsular (7,50 % hasta 12.450 € y 9,50 % hasta 20.200 €).',
+    legalSource:
+      'Presupuestos Extremadura 2027 (aprobados 23/12/2026 · DOE) y DL 1/2018 de Extremadura',
+    summary:
+      '9 tramos autonómicos con el tipo inicial más bajo de la España peninsular (7,50 % hasta 12.450 € y 9,50 % hasta 20.200 €).',
     highlights: [
       'Rebaja aprobada para 2027 de −0,25 puntos en los dos primeros tramos: 7,50 % (combinado 17,00 %) y 9,50 % (combinado 21,50 %).',
       'Fuerte salto progresivo a partir de 20.200 € (16,00 % / 17,50 % / 21,00 %) hasta el 25,00 %.',
@@ -664,8 +681,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     },
     minCombinedRate: 18.25,
     maxCombinedRate: 47.0,
-    legalSource: 'Presupuestos y Ley de Medidas Fiscales Galicia 2027 (aprobados dic. 2026 · DOG) y DL 1/2011',
-    summary: '5 tramos autonómicos rebajados −0,25 puntos hasta 60.000 € (8,75 % – 22,50 %) y mínimo propio de 5.789 €.',
+    legalSource:
+      'Presupuestos y Ley de Medidas Fiscales Galicia 2027 (aprobados dic. 2026 · DOG) y DL 1/2011',
+    summary:
+      '5 tramos autonómicos rebajados −0,25 puntos hasta 60.000 € (8,75 % – 22,50 %) y mínimo propio de 5.789 €.',
     highlights: [
       'Rebaja aprobada para 2027 de −0,25 puntos en los 4 primeros tramos (8,75 % / 11,40 % / 14,65 % / 18,15 %) sobre umbrales deflactados.',
       'Mínimo personal y familiar autonómico propio (+4,3 %: 5.789 € contribuyente; 2.503 € primer hijo).',
@@ -700,8 +719,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     },
     minCombinedRate: 17.5,
     maxCombinedRate: 44.5,
-    legalSource: 'Presupuestos Comunidad de Madrid 2027 (aprobados 18/12/2026 · BOCM) · Rebaja −0,50 puntos sobre escala deflactada y mínimos propios',
-    summary: '5 tramos autonómicos 2027 rebajados −0,50 puntos (8,00 % – 20,00 %) con tramos y mínimos deflactados (5.956,65 €).',
+    legalSource:
+      'Presupuestos Comunidad de Madrid 2027 (aprobados 18/12/2026 · BOCM) · Rebaja −0,50 puntos sobre escala deflactada y mínimos propios',
+    summary:
+      '5 tramos autonómicos 2027 rebajados −0,50 puntos (8,00 % – 20,00 %) con tramos y mínimos deflactados (5.956,65 €).',
     highlights: [
       'Rebaja fiscal 2027 de 0,50 puntos en todos los tramos autonómicos (del 8,5 %–20,5 % al 8,0 %–20,0 %).',
       'Umbrales y mínimos personales/familiares deflactados (5.956,65 € contribuyente; 13.362,22 € primer tramo).',
@@ -758,8 +779,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     },
     minCombinedRate: 17.5,
     maxCombinedRate: 51.5,
-    legalSource: 'Ley 10/2017 de Tributos Cedidos y Ley de Medidas Fiscales 2027 de La Rioja (BOR · cláusula de deflactación automática si IPC > 3 %)',
-    summary: '8 tramos autonómicos muy competitivos hasta 50.000 € (desde 8,00 %) y hasta 27,00 % (> 120.000 €), con cláusula de deflactación automática 2027.',
+    legalSource:
+      'Ley 10/2017 de Tributos Cedidos y Ley de Medidas Fiscales 2027 de La Rioja (BOR · cláusula de deflactación automática si IPC > 3 %)',
+    summary:
+      '8 tramos autonómicos muy competitivos hasta 50.000 € (desde 8,00 %) y hasta 27,00 % (> 120.000 €), con cláusula de deflactación automática 2027.',
     highlights: [
       'Tipos bajos en rentas iniciales y medias: 8,00 % / 10,60 % / 13,60 % (cláusula de deflactación automática si el IPC anual supera el 3 %, pendiente de concreción tras cierre del IPC de diciembre).',
       'Mínimo autonómico incrementado para descendientes con discapacidad (3.300 € / 9.900 €).',
@@ -778,8 +801,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minCombinedRate: 7.6, // 19 % * 0,40 tras deducción 60 %
     maxCombinedRate: 18.8, // 47 % * 0,40 tras deducción 60 %
     hasCeutaMelilla60: true,
-    legalSource: 'LIRPF Art. 63 (Estatal) + Art. 65 / DA 32.ª (Escala Complementaria) + Art. 68.4 (Deducción 60 %)',
-    summary: 'Escala estatal + complementaria estatal (máx. 22,50 % desde 60.000 €) con DEDUCCIÓN DEL 60 % en cuota y en retenciones mensuales.',
+    legalSource:
+      'LIRPF Art. 63 (Estatal) + Art. 65 / DA 32.ª (Escala Complementaria) + Art. 68.4 (Deducción 60 %)',
+    summary:
+      'Escala estatal + complementaria estatal (máx. 22,50 % desde 60.000 €) con DEDUCCIÓN DEL 60 % en cuota y en retenciones mensuales.',
     highlights: [
       'Al no tener Parlamento autonómico con IRPF propio, aplica la escala estatal (art. 63) + la escala complementaria (art. 65 / DA 32.ª, tope 22,50 % desde 60.000 €).',
       'Sobre el 100 % de la cuota íntegra (estatal + complementaria) por rentas obtenidas en Ceuta se deduce el 60 % (art. 68.4 LIRPF): solo pagas el 40 %.',
@@ -799,8 +824,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minCombinedRate: 7.6,
     maxCombinedRate: 18.8,
     hasCeutaMelilla60: true,
-    legalSource: 'LIRPF Art. 63 (Estatal) + Art. 65 / DA 32.ª (Escala Complementaria) + Art. 68.4 (Deducción 60 %)',
-    summary: 'Escala estatal + complementaria estatal (máx. 22,50 % desde 60.000 €) con DEDUCCIÓN DEL 60 % en cuota y en retenciones mensuales.',
+    legalSource:
+      'LIRPF Art. 63 (Estatal) + Art. 65 / DA 32.ª (Escala Complementaria) + Art. 68.4 (Deducción 60 %)',
+    summary:
+      'Escala estatal + complementaria estatal (máx. 22,50 % desde 60.000 €) con DEDUCCIÓN DEL 60 % en cuota y en retenciones mensuales.',
     highlights: [
       'Aplica exactamente el mismo régimen fiscal especial que Ceuta: escala estatal (art. 63) + escala complementaria (art. 65 / DA 32.ª).',
       'Deducción del 60 % de la cuota íntegra estatal y complementaria (art. 68.4 LIRPF) por rentas obtenidas en Melilla.',
@@ -828,8 +855,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minimosAutonomicos: null,
     minCombinedRate: 23.0,
     maxCombinedRate: 49.0,
-    legalSource: 'Normas Forales IRPF 2027 (Bizkaia, Gipuzkoa y Álava · Deflactación +3 % aprobada dic. 2026)',
-    summary: 'Régimen Foral propio (0 % escala estatal): tarifa única de 8 tramos deflactada +3 % (23 % – 49 %), bonificación trabajo hasta 8.000 € y minoración de cuota (1.664 €).',
+    legalSource:
+      'Normas Forales IRPF 2027 (Bizkaia, Gipuzkoa y Álava · Deflactación +3 % aprobada dic. 2026)',
+    summary:
+      'Régimen Foral propio (0 % escala estatal): tarifa única de 8 tramos deflactada +3 % (23 % – 49 %), bonificación trabajo hasta 8.000 € y minoración de cuota (1.664 €).',
     highlights: [
       'No existe tramo estatal: el 100 % del impuesto se liquida ante la Hacienda Foral (Bizkaia, Gipuzkoa o Álava).',
       'Tarifa 2027 deflactada un +3 % (1.º tramo hasta 18.630 € al 23 %) y bonificación del trabajo de 8.000 € (≤ 14.800 €) a 3.000 € (> 23.000 €).',
@@ -859,8 +888,10 @@ export const REGIONS_2027: Record<RegionId, RegionFiscalData> = {
     minimosAutonomicos: null,
     minCombinedRate: 13.0,
     maxCombinedRate: 52.0,
-    legalSource: 'Ley Foral de medidas tributarias 2027 (BON) y DFL 4/2008 (TRLFIRPF Navarra · Deflactación 5 % / 4 % y mínimos +5 %)',
-    summary: 'Régimen Foral propio (0 % escala estatal): 11 tramos deflactados (13 % – 52 %) con mínimos +5 % en cuota (1.138 € + complemento hasta 1.344 €) y deducción por trabajo (art. 62.5).',
+    legalSource:
+      'Ley Foral de medidas tributarias 2027 (BON) y DFL 4/2008 (TRLFIRPF Navarra · Deflactación 5 % / 4 % y mínimos +5 %)',
+    summary:
+      'Régimen Foral propio (0 % escala estatal): 11 tramos deflactados (13 % – 52 %) con mínimos +5 % en cuota (1.138 € + complemento hasta 1.344 €) y deducción por trabajo (art. 62.5).',
     highlights: [
       'No existe tramo estatal: el 100 % se liquida ante la Hacienda Foral de Navarra.',
       'Mínimo personal y familiar actualizado un +5 % para 2027 (1.138 € + complemento rentas bajas hasta 1.344 €; descendientes 507 € / 538 € / 769 €...).',

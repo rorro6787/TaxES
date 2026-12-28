@@ -11,6 +11,7 @@ hide:
   <span class="taxes-badge">Tax Year {{ taxes_fiscal_year }}</span>
   <span class="taxes-badge">{{ taxes_territories_count }} Territories</span>
   <span class="taxes-badge">IRPF + Social Security + Flexible Benefits</span>
+  <span class="taxes-badge">GPL-3.0-or-later</span>
 </div>
 
 # TaxES — Spanish Salary & Tax Simulator

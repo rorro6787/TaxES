@@ -11,6 +11,7 @@ hide:
   <span class="taxes-badge">Ejercicio {{ taxes_fiscal_year }}</span>
   <span class="taxes-badge">{{ taxes_territories_count }} Territorios</span>
   <span class="taxes-badge">IRPF + SS + Retribución Flexible</span>
+  <span class="taxes-badge">GPL-3.0-or-later</span>
 </div>
 
 # TaxES — Simulador Salarial y Fiscal de España
