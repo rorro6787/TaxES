@@ -1,7 +1,7 @@
 {
   "name": "nomina-exacta-2027",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Simulador salarial y fiscal de España (2027) para las 17 CCAA, Ceuta y Melilla",
   "author": "Emilio R. Carreira",
   "repository": {
