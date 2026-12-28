@@ -10,6 +10,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y e
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.1.0] — 2026-12-28 (@rorro6787)
+
 ### Added
 
 - Añadido selector nativo de idioma **Español ↔ English** en la documentación de usabilidad (`mkdocs-static-i18n`) con traducción completa de todas las páginas en inglés (`/docs/en/`).
@@ -17,8 +21,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y e
 ### Fixed
 
 - Automatizado el redespliegue de GitHub Pages (`.github/workflows/deploy.yml`) tras finalizar con éxito `Release Stamp` mediante `workflow_run`, asegurando que la documentación online (`/docs/`) muestre siempre la nueva versión estampada y el changelog actualizado sin intervención manual.
-
-## [Released]
 
 ## [1.0.0] — 2026-12-28 (@rorro6787)
 
