@@ -52,8 +52,33 @@ hooks:
   - docs/hooks.py
 
 plugins:
-  - search:
-      lang: es
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: es
+          default: true
+          name: Español
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_name: TaxES — Spanish Salary & Tax Simulator
+          nav_translations:
+            Inicio: Home
+            Guía Rápida: Quick Start
+            Primeros Pasos: Getting Started
+            Instalación y Despliegue: Installation & Deployment
+            Guía de Uso: User Guide
+            Configuración Salarial y Familiar: Salary & Family Setup
+            Retribución Flexible, Bonus y Dietas: Flexible Benefits, Bonus & Per Diems
+            Pestañas y Análisis de Resultados: Result Tabs & Analysis
+            Normativa Fiscal 2027: 2027 Tax Rules
+            Versionado y Releases: Versioning & Releases
+            Changelog: Changelog
 
 markdown_extensions:
   - admonition
